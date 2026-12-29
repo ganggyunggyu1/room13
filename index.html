@@ -1,0 +1,2440 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13호실</title>
+<meta name="claude:search" content="비가 그치지 않는 산골 료칸에서 사라진 동생과 존재하지 않는 13호실을 찾는 게임. 사흘 밤 동안 심야 숙박 안내 규칙 일곱 개를 읽고, 평소와 달라진 복도에 규칙대로 대응해 멈춘 시계를 13분씩 밀어낸다. 우산 쓴 손님에게 쫓기면 옷장에 숨어 열셋까지 센다. 야간 프런트 직원 코하쿠와 여주인, 마을 사람들이 말을 건다. 엔딩은 다섯 개다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* 목소리: 조용하고 축축한 공포. 말수가 적고, 빗소리가 대신 말한다.
+   기준: Linear, Nothing, Ramp. 무채색 바탕에 가는 선, 강조색은 호박색 하나, 빨강은 13에만.
+   표식: 점으로 찍은 숫자. 제목의 13과 멈춘 시계 03:13 이 같은 글자다.
+   배치: 작은 머리줄 아래 4:3 화면이 전부. 휴대폰에서는 화면 아래 십자키. */
+:root{color-scheme:dark;--bg:#0a0a0c;--panel:#111114;--line:#25252b;--line2:#3a3a42;--ink:#ecebe6;--soft:#c4c2ba;--dim:#8b8982;--acc:#f2b233;--red:#d0392f;
+  --sans:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--sans);overflow-x:clip;min-height:100vh;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(10px,2vw,20px) max(4vw,12px) 20px}
+.dm{display:inline-block;line-height:0;flex:none}
+.dm svg{display:block;height:100%;width:auto}
+header{width:min(100%,calc((100svh - 150px) * 4 / 3));display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;margin:0 auto 12px}
+header h1{margin:0;font-size:18px;line-height:1;font-weight:600}
+header h1 a{display:flex;align-items:center;gap:8px;min-height:44px;color:inherit;text-decoration:none}
+header h1 .dm{height:19px;color:var(--red)}
+header nav{display:flex;margin-right:auto}
+header nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--dim);font-size:14.5px;text-decoration:none}
+header nav a:hover{color:var(--ink)}
+header nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -1px 0 var(--ink)}
+.hb{display:flex;gap:8px}
+.tbtn{font:inherit;font-size:13.5px;color:var(--soft);background:transparent;border:1px solid var(--line2);border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer}
+.tbtn:hover{color:var(--ink);border-color:#55555e}
+.tbtn:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.stage{position:relative;width:min(100%,calc((100svh - 150px) * 4 / 3));margin:0 auto;aspect-ratio:4/3;background:#000;border:1px solid var(--line);border-radius:12px;overflow:hidden;container-type:inline-size;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
+#vig{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 12cqi 4cqi rgba(140,0,0,.9);opacity:0;transition:opacity .2s}
+#clock{position:absolute;right:3%;top:3.6%;height:clamp(12px,2.1cqi,17px);color:var(--acc);opacity:.85;pointer-events:none}
+#loc{position:absolute;left:3%;top:3%;max-width:calc(94% - 3.6 * clamp(12px,2.1cqi,17px) - 10px);display:flex;align-items:center;font-size:clamp(12px,2.1cqi,16px);font-weight:500;word-break:keep-all;background:rgba(10,10,12,.8);border:1px solid var(--line2);border-radius:6px;padding:.28em .8em;opacity:0;transition:opacity .5s;pointer-events:none}
+#loc.on{opacity:1}
+/* 할 일이 바뀔 때와 소리 자막. 방 이름 알림(#loc)과 따로, 대사 상자 자리 아래쪽에 짧게 뜬다. */
+#note{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);width:max-content;max-width:90%;text-align:center;font-size:clamp(12px,2.1cqi,16px);line-height:1.45;color:var(--soft);background:rgba(10,10,12,.86);border:1px solid var(--line2);border-radius:6px;padding:.3em .85em;opacity:0;transition:opacity .4s;pointer-events:none;word-break:keep-all}
+#note.on{opacity:1}
+#note b{font-weight:500;color:var(--acc)}
+#vn{position:absolute;inset:0;background:#000;overflow:hidden}
+#vn .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:filter .5s}
+#vn .who{position:absolute;left:50%;bottom:-12%;height:112%;width:auto;max-width:none;transform:translateX(-50%);opacity:0;transition:opacity .18s}
+#vn .who.on{opacity:1}
+#vn[data-mood="eerie"] .bg{filter:brightness(.4) saturate(.5)}
+#vn[data-mood="dark"] .bg{filter:brightness(.12) saturate(.4)}
+#vn[data-day="1"] .bg{filter:brightness(1.25) saturate(.7)}
+#vn[data-bg="map"]{background:rgba(6,6,9,.64)}
+#vn[data-bg="map"] .bg{display:none}
+#hidebar{position:absolute;left:0;right:0;bottom:4%;text-align:center;font-size:clamp(12px,2.1cqi,16px);color:var(--soft)}
+.box{position:absolute;background:rgba(12,12,15,.93);border:1px solid var(--line2);border-radius:clamp(8px,1.6cqi,14px)}
+#msg{left:3%;right:3%;bottom:3%;min-height:25%;padding:2cqi 3cqi 3.2cqi;font-size:clamp(14px,2.8cqi,21px);line-height:1.6}
+#msg::before{content:attr(data-name);display:block;margin-bottom:.55em;font-size:max(12px,.68em);line-height:1;font-weight:500;color:var(--acc)}
+#msg[data-name=""]::before{display:none}
+#msg[data-who="guest"]::before{color:var(--red)}
+#msg[data-who="ghost"]::before,#msg[data-who="note"]::before{color:var(--dim)}
+#msgT{margin:0;white-space:pre-wrap;word-break:keep-all}
+#more{position:absolute;right:2.4cqi;bottom:1.1cqi;color:var(--acc);font-size:.7em;animation:bob 1s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(3px)}}
+#choices{display:flex;gap:1.6cqi;margin-top:1.4cqi;flex-wrap:wrap}
+#choices button,.pbtn,.screen button{font:inherit;font-size:.92em;color:var(--ink);background:transparent;border:1px solid var(--line2);border-radius:8px;padding:.3em 1.15em;min-height:44px;cursor:pointer}
+#choices button{font-size:max(14px,.92em)}
+#choices button.sel{border-color:var(--acc);color:var(--acc)}
+/* 커서 없이 뜬 선택지(되돌릴 수 없는 것)에서 조사 키나 탭을 누르면 단추 테두리가 한 번 깜빡이고 고르는 법 한 줄이 붙는다 */
+#choices[data-hint]::after{content:attr(data-hint);align-self:center;color:var(--dim);font-size:max(12px,.7em);line-height:1.3}
+#choices.nudge button{animation:nudge .36s steps(2) 2}
+@keyframes nudge{50%{border-color:var(--soft);color:var(--ink)}}
+#inv{left:12%;right:12%;top:10%;bottom:10%;font-size:clamp(13px,2.5cqi,19px);overflow:hidden}
+#invS{position:absolute;left:0;right:0;top:0;bottom:2.6em;overflow:auto;padding:3cqi 3cqi 1.6cqi;overscroll-behavior:contain}
+#invHelp{position:absolute;left:3cqi;right:3cqi;bottom:0;height:2.6em;margin:0;display:flex;align-items:center;justify-content:space-between;gap:1em;border-top:1px solid var(--line);color:var(--dim);font-size:max(12px,.72em)}
+#invMore{color:var(--acc);animation:bob 1s steps(2) infinite}
+#inv h3,#pad h3{margin:0 0 1.2cqi;font-size:max(12px,.8em);font-weight:500;color:var(--dim)}
+#goal{margin:0 0 2.4cqi;color:var(--acc)}
+#rules,#heard{margin:0 0 2.4cqi}
+#rules ol{margin:0;padding-left:1.4em;font-size:max(12px,.9em);color:var(--soft)}
+#heardL{list-style:none;margin:0;padding:0;font-size:max(12px,.9em);color:var(--soft)}
+#heardL li{padding:.6cqi 0}
+#heardL q{quotes:'「' '」'}
+#heardL span{display:block;color:var(--dim);font-size:max(12px,.86em)}
+#rules li{padding:.5cqi 0}
+#rules .ink2{color:#9fb0c8}
+#invL{list-style:none;margin:0;padding:0}
+#invL li{padding:1.1cqi 0;border-top:1px solid var(--line)}
+#invL b{font-weight:600;display:block}
+#invL span{color:var(--dim);font-size:max(12px,.86em)}
+.sub{color:var(--dim);font-size:max(12px,.78em);margin:1.6cqi 0 0}
+#pad{left:50%;top:50%;transform:translate(-50%,-50%);padding:3cqi 4cqi;text-align:center;font-size:clamp(13px,2.6cqi,20px)}
+#digs{display:flex;gap:1.6cqi;justify-content:center;margin:1cqi 0 2cqi}
+.dg{display:flex;flex-direction:column;align-items:center;gap:.6cqi}
+.dg output{display:block;width:2em;padding:.2em 0;font:500 1.7em/1.2 var(--mono);background:#060608;border:1px solid var(--line2);border-radius:8px;color:var(--acc)}
+.dg.sel output{border-color:var(--acc)}
+.dg button{font:inherit;font-size:max(12px,.7em);width:2.9em;min-height:36px;color:var(--dim);background:transparent;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.prow{display:flex;gap:2cqi;justify-content:center}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4cqi 5cqi;background:var(--bg);font-size:clamp(13px,2.4cqi,18px)}
+.screen h2{margin:0;font-size:clamp(24px,7cqi,60px);line-height:1.1;font-weight:600;letter-spacing:-.02em}
+#title h2{display:flex;align-items:flex-end;justify-content:center;gap:2cqi;font-size:clamp(20px,5.6cqi,48px)}
+#title h2 .dm{height:clamp(32px,11cqi,110px);color:var(--red)}
+.screen .lead{max-width:32em;margin:2.2cqi 0;color:var(--soft);text-wrap:balance;word-break:keep-all}
+.start{display:flex;align-items:center;justify-content:center;gap:1.6cqi 2.4cqi;flex-wrap:wrap}
+.screen label{display:flex;align-items:center;gap:.6em;color:var(--dim);font-size:max(12px,.86em)}
+.screen input{font:inherit;font-size:16px;width:5.2em;text-align:center;color:var(--ink);background:transparent;border:1px solid var(--line2);border-radius:8px;padding:.35em .8em;min-height:44px}
+.screen .go{background:var(--acc);border-color:var(--acc);color:#161003;font-weight:600;padding:.3em 1.8em}
+.screen .keys{color:var(--dim);font-size:max(12px,.78em);margin:1.8cqi 0 0;text-wrap:balance;word-break:keep-all}
+/* 이어서 하기와 본 엔딩 기록. 본 엔딩 이름만 밝게, 못 본 자리는 ??? */
+.screen .cont{margin-top:1.6cqi}
+/* 저장이 있으면 이어서가 맨 위의 호박색 단추, 새로 시작은 그 아래 평범한 단추(한 번 더 눌러야 기록이 지워진다) */
+#contRow:not([hidden])+.start{margin-top:1.6cqi}
+#title.saved .go{background:transparent;border-color:var(--line2);color:var(--ink);font-weight:500}
+#title.saved #cont{background:var(--acc);border-color:var(--acc);color:#161003;font-weight:600;padding:.3em 1.8em}
+#title .go.arm{border-color:var(--soft)}
+/* 긴 도입은 작은 둘째 단추. 기본은 '버스에서 내린다'(짧은 도입) */
+.screen .full{margin-top:1.4cqi;border-color:transparent;color:var(--dim);font-size:max(12px,.82em);min-height:40px;text-decoration:underline;text-underline-offset:3px}
+.screen .full.arm{border-color:var(--soft);color:var(--ink);text-decoration:none}
+.screen .rec{margin:1.4cqi 0 0;max-width:34em;color:var(--dim);font-size:max(12px,.74em);line-height:1.5;text-wrap:balance;word-break:keep-all}
+.screen .rec span.on{color:var(--soft)}
+/* 엔딩 카드의 호박색은 하나: 본 엔딩 기록에서 방금 본 엔딩 이름 */
+.screen .rec span.now{color:var(--acc)}
+.touch{display:none}
+/* 점 글자 안의 13 은 빨강(빨강은 13에만) */
+.dm .r{fill:var(--red)}
+/* 엔딩 카드마다 다른 점 글자 표식. 비 그침만 밝게, 아침 버스와 우산은 흐리게. 체크아웃은 그림 아래 날짜 수 */
+#endClock{height:clamp(12px,3cqi,26px);color:var(--soft);margin-bottom:3cqi}
+#end[data-k="rain"] #endClock{color:var(--ink)}
+#end[data-k="bus"] #endClock,#end[data-k="umbrella"] #endClock{color:var(--dim)}
+#end p.l{margin:.4em 0;max-width:32em;color:var(--soft);text-wrap:balance;word-break:keep-all}
+#endP{margin-top:2cqi}
+#end .tag{color:var(--soft);font-size:.8em;margin:2.2cqi 0 0;max-width:32em;text-wrap:balance;word-break:keep-all}
+/* 장 표시: 밤과 낮이 바뀔 때 '둘째 밤'과 그때의 복도 시계. 낮의 시계는 멈춘 채라 흐리게 */
+#chap{position:absolute;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2cqi;pointer-events:none}
+#chapT{margin:0;font-size:clamp(14px,3cqi,24px);font-weight:500;letter-spacing:.06em;color:var(--soft)}
+#chapC{height:clamp(16px,4cqi,34px);color:var(--acc)}
+#chap[data-day="1"] #chapC{color:var(--dim)}
+/* 엔딩 앞 장면: 방 이름, 시계, 알림은 감추고, 아래 검은 띠에 넘기기 안내만 */
+.stage.cine #clock,.stage.cine #loc,.stage.cine #note{visibility:hidden}
+#skip{position:absolute;right:3%;bottom:.6%;font-size:max(12px,1.7cqi);line-height:1;color:var(--dim);opacity:0;transition:opacity .4s;pointer-events:none}
+#skip.on{opacity:1}
+#end .rec{margin:.6cqi 0 0}
+#end .btns{display:flex;gap:2cqi;flex-wrap:wrap;justify-content:center;margin-top:2.2cqi}
+@container (max-width:480px){#end p.l{font-size:12.5px;line-height:1.5;margin:.25em 0}#endClock{margin-bottom:2cqi}#endP{margin-top:1.2cqi}#end .tag{margin:1.4cqi 0 0;font-size:12px}#end .rec{font-size:12px;line-height:1.4}#end .btns{margin-top:1.4cqi;gap:1.6cqi}#end .btns button{padding:.3em .8em}.screen{padding:3cqi 4cqi}#inv{left:3%;right:3%;top:3%;bottom:3%}
+ /* 폰 세로 무대(약 360×270)에 엔딩 문장 여섯 줄, 꼬리표, 기록, 귀띔, 단추 셋이 다 들어가게. 시계는 왼쪽 위 모서리로 뺀다. */
+ #end{padding-top:2cqi;padding-bottom:2cqi}#end #endClock{position:absolute;top:3cqi;left:4cqi;margin:0}#end p.l{line-height:1.38;margin:.12em 0}#endP{margin-top:.8cqi}#end .tag{margin-top:1cqi}#end .rec{line-height:1.35;margin-top:.4cqi}#end .btns{margin-top:1.2cqi}
+ /* 저장이 있는 제목 화면: 소개 문단과 무음 모드 안내는 이미 본 사람이므로 접는다(이어서 단추와 기록이 들어갈 자리). */
+ #title.back .lead,#title.back .touch{display:none}#title.back .start:first-of-type,#title.back #contRow[hidden]+.start{margin-top:2.4cqi}#title.back .full{margin-top:0}#title .full{margin-top:0}#title .lead{margin:1.4cqi 0}#title .keys{margin-top:.8cqi}
+ /* 그래도 넘치면 제목이 위로 잘리지 않고 카드 안에서만 내려 읽게(무대는 스크롤하지 않는다) */
+ #end{justify-content:safe center;overflow-y:auto;overscroll-behavior:contain}}
+/* 375·360 폭 아이폰(SE, mini)의 무대(약 343×257, 329×247). 아침 버스의 가장 긴 여섯 줄과 기록, 귀띔이 들어가게 글줄을 좁힌다. */
+@container (max-width:370px){#title h2 .dm{height:30px}#title .lead{font-size:12px;line-height:1.45}#title.back .start,#title.back .start:first-of-type,#title.back #contRow[hidden]+.start{margin-top:1.2cqi}#title .rec{line-height:1.3;margin-top:.4cqi}#end h2{font-size:21px}#end p.l{font-size:12px;line-height:1.3;margin:.1em 0}#endP{margin-top:.6cqi}#end .tag{margin-top:.8cqi}#end .rec{line-height:1.3;margin-top:.2cqi}#end .btns{margin-top:1cqi}}
+/* 그래도 넘치면(360 폭, 단추 셋이 두 줄) fitEnd 가 차례로 조인다: 줄 간격 → 귀띔 숨김 → 제목과 단추 여백 */
+#end.tight p.l{line-height:1.22;margin:0}#end.tight .rec{line-height:1.22}#end.tight .tag{margin-top:.5cqi}#end.tight #endP{margin-top:.4cqi}#end.tight .btns{margin-top:.8cqi;gap:1.2cqi}
+#end.tighter h2{font-size:18px}#end.tighter .btns button{min-height:40px;padding:.15em .7em}
+.foot{width:min(100%,calc((100svh - 150px) * 4 / 3));margin-left:auto;margin-right:auto;display:flex;justify-content:space-between;gap:10px 20px;flex-wrap:wrap;color:var(--dim);font-size:13px;margin-top:14px}
+.foot kbd{font:500 12px/1 var(--mono);color:var(--soft);border:1px solid var(--line2);padding:3px 6px;border-radius:5px}
+.foot .kb{display:flex;gap:6px 8px;align-items:center;flex-wrap:wrap}
+.foot .kb i{font-style:normal;margin-left:8px}
+.foot .kb i:first-child{margin-left:0}
+.foot .meta{display:flex;gap:6px 14px;flex-wrap:wrap}
+.foot .meta span+span{padding-left:14px;border-left:1px solid var(--line)}
+@media (max-width:640px){.foot .meta{gap:2px 14px}.foot .meta span+span{padding-left:0;border-left:0}}
+.ctl{display:none;justify-content:space-between;align-items:center;margin-top:14px;gap:16px}
+@media (pointer:coarse){.ctl{display:flex}.foot .kb{display:none}.stage,header,.foot{width:100%}.touch{display:block}}
+.dpad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);gap:4px}
+.dpad button,.ab button{font:inherit;color:var(--soft);background:var(--panel);border:1px solid var(--line2);border-radius:14px;touch-action:none;font-size:16px}
+.dpad button:active,.ab button:active{background:#1d1d22;border-color:var(--acc);color:var(--acc)}
+.ab{display:flex;gap:12px}.ab button{width:76px;height:76px;border-radius:50%;font-size:14px}
+.ab .a{border-color:var(--acc);color:var(--acc)}
+/* 세로로 든 폰: 머리줄을 한 줄로(쪽 이동은 로고가 소개로 간다) 줄이고 십자키를 조금 작게. 툴바가 보이는 아이폰 SE 사파리(약 375×548)에서도 ▼까지 한 화면에 */
+@media (pointer:coarse) and (max-width:480px){.wrap{padding-top:6px}header{margin-bottom:8px;flex-wrap:nowrap}header nav{display:none}header .hb{margin-left:auto}.ctl{margin-top:10px}.dpad{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,54px)}}
+/* 삽화(#cg)와 코하쿠 대면(#vn, 료칸 배경)이 뜨면 무대를 둘로 나눈다. 위는 4:3 그림, 아래 띠(--strip)는 대사. 대사가 그림을 덮지 않는다. */
+.stage{--strip:0px}
+.stage.art{--strip:max(132px,14.5cqi)}
+#artbg{position:absolute;inset:0;display:none;overflow:hidden;background:#050507;pointer-events:none}
+#artbg img{position:absolute;left:-6%;top:-6%;width:112%;height:112%;object-fit:cover;filter:blur(18px) brightness(.3) saturate(.8)}
+.stage.art #artbg{display:block}
+#cg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#cg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
+#cg img.on{opacity:1}
+#cg:has(.on){outline:2px solid #050507}
+.stage.art #vn,.stage.art #cg{left:50%;right:auto;bottom:auto;width:auto;height:calc(100% - var(--strip));aspect-ratio:4/3;transform:translateX(-50%)}
+.stage.art #msg{top:calc(100% - var(--strip) + 6px);bottom:8px;min-height:0;padding:8px max(14px,2cqi) 8px;font-size:clamp(14px,2.05cqi,20px);line-height:1.5}
+.stage.art #msg::before{margin-bottom:.45em}
+.stage.art #choices{margin-top:8px;gap:8px 12px}
+/* 료칸 배경은 오른쪽 끝(놋쇠 종)에 맞춘다. 사람은 카운터 뒤에 서고, 카운터 앞판(.fg)이 그 위를 덮는다. */
+#vn canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 50%;display:none;transition:filter .5s}
+#vn[data-bg="inn"] canvas.fg,#vn.duo canvas.two{display:block}
+#vn[data-bg="inn"] .bg{object-position:100% 50%}
+#vn[data-bg="inn"] .who{height:98%;bottom:4%}
+#vn[data-mood="eerie"] .fg{filter:brightness(.4) saturate(.5)}
+#vn[data-mood="dark"] .fg{filter:brightness(.12) saturate(.4)}
+#vn[data-day="1"] .fg{filter:brightness(1.25) saturate(.7)}
+#vn.duo .bg,#vn.duo .fg{filter:brightness(.5) saturate(.6)}
+/* 놀이를 멈추지 않고 구석에 잠깐 비치는 그림 */
+#cut{position:absolute;right:2.4%;bottom:3.2%;width:clamp(150px,33%,330px);aspect-ratio:4/3;overflow:hidden;border:1px solid var(--line2);border-radius:clamp(6px,1.2cqi,12px);background:#000;pointer-events:none;animation:cut .35s ease-out}
+#cut img{display:block;width:100%;height:100%;object-fit:cover}
+@keyframes cut{from{opacity:0;transform:translateY(8px)}}
+#invL img{display:block;width:min(100%,360px);aspect-ratio:4/3;object-fit:cover;margin:.6em 0 .2em;border:1px solid var(--line);border-radius:8px}
+/* 세로로 든 폰: 그림은 폰 너비를 다 쓰고, 대사 띠는 무대 아래로 늘어난다. 인물 컷(지도 위 그림)도 같다. */
+@media (pointer:coarse) and (orientation:portrait){
+ .stage.art,.stage.cast{--strip:132px;aspect-ratio:auto}
+ .stage.art::before,.stage.cast::before{content:"";display:block;aspect-ratio:4/3;margin-bottom:var(--strip)}
+ .stage.art #cv,.stage.cast #cv,.stage.cast #vn{height:calc(100% - var(--strip))}
+ .stage.cast #vn{bottom:auto}
+ .stage.art #artbg img{display:none}
+ .stage.art #msg,.stage.cast #msg{left:0;right:0;top:calc(100% - var(--strip));bottom:0;min-height:0;padding:9px 14px 8px;font-size:14.5px;line-height:1.48;border-width:1px 0 0;border-radius:0}
+ .stage.cast #msg::before{margin-bottom:.45em}
+ .stage.cast #choices{margin-top:8px;gap:8px 12px}
+}
+/* 키가 큰 폰은 띠 자리를 늘 비워 둔다(그림이 뜨고 걷힐 때 단추가 움직이지 않게) */
+@media (pointer:coarse) and (orientation:portrait) and (min-height:660px){
+ .stage:not(.art,.cast):not(:has(> #title:not([hidden])))~.ctl{margin-top:146px}
+}
+/* 키가 작은 폰은 띠를 십자키 위에 겹친다. 조사 단추는 제목 화면을 지나면 늘 띠 아래에 둔다. */
+@media (pointer:coarse) and (orientation:portrait) and (max-height:659.98px){
+ .stage.art,.stage.cast{margin-bottom:-132px;z-index:2}
+ .stage.art~.ctl .dpad,.stage.cast~.ctl .dpad{visibility:hidden}
+ .stage:not(:has(> #title:not([hidden])))~.ctl .ab{align-self:flex-end;transform:translateY(34px)}
+}
+@media (pointer:coarse) and (orientation:portrait) and (min-height:660px) and (max-width:480px){
+ .stage:not(.art,.cast):not(:has(> #title:not([hidden])))~.ctl{margin-top:142px}
+}
+</style>
+<style id="inn-cover">
+#title:not([hidden]) {
+  --dim: #c7c4bd;
+  --line2: #74716c;
+  background:
+    var(--shade, linear-gradient(transparent 34%, #07080b66 50%, #07080be6 70%, #07080bf5)),
+    url("img/inn-title.webp") 43% top / cover;
+  justify-content: end;
+  text-shadow: 0 2px 6px #000;
+  padding: 0 3cqi 3cqi;
+}
+#title h2 .dm { height: clamp(30px, 8cqi, 80px); filter: drop-shadow(0 2px 5px #000); }
+#title .lead { color: #eeeae1; margin: 1.6cqi 0; }
+#title input, #title.saved .go { background: #0b0c10c9; }
+#title .full { margin-top: .5cqi; }
+@media (pointer: coarse) and (max-width: 480px) and (orientation: portrait) {
+  #stage:has(> #title:not([hidden])) { min-height: min(100svh - 248px, 165vw); }
+  #title:not([hidden]) { padding: 0 2cqi 2cqi; }
+  #title .start { column-gap: 2cqi; }
+  #title label { gap: 1cqi; }
+  #title input { width: 20cqi; padding-inline: .2em; }
+}
+@container (min-width: 481px) {
+  #title.saved .lead { margin: 1cqi 0 0; }
+  #title.saved .start, #title.saved .rec { margin-top: 1cqi; }
+  #title.saved h2 .dm { height: 6cqi; }
+  #title .keys:has(.touch:only-child) { margin-top: 0; }
+}
+@media (pointer: coarse) and (max-width: 480px) and (min-height: 755px) {
+  #title h2 .dm { height: 12cqi; }
+  #title h2 { font-size: 8cqi; }
+  #title .lead { font-size: 14px; margin: 3cqi 0; }
+  #title.back #contRow { margin-top: 3cqi; }
+}
+@media (max-height: 710px) {
+  #title:not([hidden]) {
+    --shade: linear-gradient(transparent 8%, #07080b88 25%, #07080bca 43%, #07080bf5);
+  }
+}
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 480px) and (max-height: 710px) {
+  #stage:has(> #title:not([hidden])) { min-height: calc(100svh - 218px); }
+  #stage:has(> #title:not([hidden])) ~ .ctl .dpad {
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(3, 44px);
+  }
+  #title:not([hidden]) {
+    --shade: linear-gradient(transparent 17%, #07080b44 27%, #07080be6 41%, #07080b 55%);
+    background-color: #07080b;
+    background-size: cover, 100% auto;
+    background-position: center, center min(0px, 50svh - 298px);
+    background-repeat: no-repeat;
+  }
+  #title h2 { margin-left: 34cqi; }
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1><a href="../index.html" aria-label="13호실 소개"><span class="dm" data-dots="13" aria-hidden="true"></span><span aria-hidden="true">호실</span></a></h1>
+    <nav aria-label="페이지"><a href="../index.html">소개</a><a href="index.html" aria-current="page">플레이</a></nav>
+    <div class="hb"><button class="tbtn" id="voice" type="button">목소리 끄기</button><button class="tbtn" id="mute" type="button">소리 끄기</button></div>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="cv" width="320" height="240"></canvas>
+    <div id="vig"></div>
+    <div id="clock" class="dm" data-dots="03:13" role="img" aria-label="멈춘 시계 3시 13분"></div>
+    <div id="loc"></div>
+    <div id="artbg" aria-hidden="true"></div>
+    <div id="vn" hidden aria-hidden="true">
+      <img fetchpriority="high" class="bg" src="img/bg.webp" alt="">
+      <img fetchpriority="high" class="who" data-f="smile" src="img/clerk-smile.webp" alt="">
+      <img fetchpriority="high" class="who" data-f="surprised" src="img/clerk-surprised.webp" alt="">
+      <img fetchpriority="high" class="who" data-f="smug" src="img/clerk-smug.webp" alt="">
+      <img fetchpriority="high" class="who" data-f="eerie" src="img/clerk-eerie.webp" alt="">
+      <img fetchpriority="high" class="who" data-f="tome" src="img/tome-smile.webp" alt="">
+      <img fetchpriority="high" class="who" data-f="tome-cold" src="img/tome-cold.webp" alt="">
+      <img fetchpriority="high" class="who" data-f="cop" src="img/cop.webp" alt="">
+      <img fetchpriority="high" class="who" data-f="gran" src="img/gran.webp" alt="">
+      <img fetchpriority="high" class="who" data-f="sis-hidden" src="img/sis-hidden.webp" alt="">
+      <img fetchpriority="high" class="who" data-f="sis-face" src="img/sis-face.webp" alt="">
+    </div>
+    <div id="cg" hidden aria-hidden="true"></div>
+    <div id="cut" hidden aria-hidden="true"></div>
+    <div id="hidebar" hidden>문틈으로 숨을 죽이고 있다. 조사 키로 나간다</div>
+    <div id="note" aria-live="polite"></div>
+    <div id="skip" aria-hidden="true"></div>
+    <div id="msg" class="box" hidden><p id="msgT"></p><div id="choices"></div><span id="more" hidden>▼</span></div>
+    <div id="inv" class="box" hidden><div id="invS"><h3>지금 할 일</h3><p id="goal"></p>
+      <div id="rules" hidden><h3>심야 숙박 안내</h3><ol>
+        <li>이 료칸의 객실은 열두 개입니다. 문패가 13인 문을 보면 손잡이를 잡지 말고 지나가십시오.</li>
+        <li>복도에서는 소리를 내지 마십시오. <span class="ink2">누가 손님의 이름을 불러도 대답하지 마십시오.</span></li>
+        <li>우산을 쓴 손님과 마주치면 가까운 옷장에 들어가 열셋까지 세십시오.</li>
+        <li class="ink2">복도 시계는 멈춰 있는 것이 정상입니다. 시계가 가고 있으면 나온 방으로 돌아가십시오.</li>
+        <li>프런트의 종은 두 번까지만 치십시오.</li>
+        <li>젖은 발자국이 문 앞에서 끊겨 있으면 그 방에 들어가지 마십시오.</li>
+        <li>야간 직원은 한 명입니다. 프런트에 둘이 서 있으면 종을 한 번 치십시오. 고개를 들지 않는 쪽은 직원이 아닙니다.</li>
+      </ol>
+      <p class="sub">여백에 한글 손글씨. "달라진 걸 알아채고 규칙대로 넘기면 시계가 13분 간다. 달라진 게 없으면 나온 방으로 돌아가지 말고 앞으로. 어기면 시계가 거꾸로 간다. 시계가 가야 아침이 온다."</p>
+      <p class="sub" id="rlast">맨 아래 줄은 번져 있다. "우산은 챙기셨나요, 하고 물으면 ——"</p></div>
+      <div id="heard" hidden><h3>코하쿠가 한 말</h3><ul id="heardL"></ul></div>
+      <h3>소지품</h3><ul id="invL"></ul></div>
+      <p id="invHelp"><span id="invHint">조사 키나 X로 닫는다 · 위아래로 넘긴다</span><span id="invMore" hidden aria-hidden="true">▼</span></p></div>
+    <div id="pad" class="box" hidden>
+      <h3>전자식 금고</h3>
+      <div id="digs"></div>
+      <div class="prow"><button class="pbtn" id="pOk" type="button">열기</button><button class="pbtn" id="pNo" type="button">그만둔다</button></div>
+    </div>
+    <div id="chap" hidden aria-live="polite"><p id="chapT"></p><div id="chapC" class="dm" role="img"></div></div>
+    <div id="title" class="screen">
+      <h2 aria-label="13호실"><span class="dm" data-dots="13" aria-hidden="true"></span><span aria-hidden="true">호실</span></h2>
+      <p class="lead">비가 그치지 않는 산골 료칸. 객실은 열두 개다. 동생은 13이라 적힌 문 앞에서 찍은 사진 한 장을 보내고 사라졌다.</p>
+      <div class="start cont" id="contRow" hidden><button id="cont" type="button">이어서</button></div>
+      <div class="start">
+        <label>이름 <input id="nm" maxlength="6" value="서리" autocomplete="off"></label>
+        <label>가족이 부르는 별명 <input id="nk" maxlength="6" value="리야" autocomplete="off"></label>
+        <button class="go" id="go" type="button">버스에서 내린다</button>
+      </div>
+      <button class="full" id="goFull" type="button">도입 전체 읽고 시작</button>
+      <p class="rec" id="titleRec" hidden></p>
+      <p class="keys"><span class="touch">무음 모드면 소리가 안 날 수 있어요.</span></p>
+    </div>
+    <div id="end" class="screen" hidden>
+      <div id="endClock" class="dm" role="img"></div>
+      <h2 id="endH"></h2>
+      <div id="endP"></div>
+      <p class="tag" id="endTag"></p>
+      <p class="rec" id="endRec"></p>
+      <p class="rec hint" id="endHint" hidden></p>
+      <div class="btns"><button id="retry" type="button">마지막 기록에서 다시</button><button id="ch2" type="button" hidden>둘째 밤부터</button><button id="again" type="button">처음부터</button></div>
+    </div>
+  </div>
+
+  <div class="ctl" aria-label="터치 조작">
+    <div class="dpad">
+      <span></span><button data-k="up" aria-label="위">▲</button><span></span>
+      <button data-k="left" aria-label="왼쪽">◀</button><span></span><button data-k="right" aria-label="오른쪽">▶</button>
+      <span></span><button data-k="down" aria-label="아래">▼</button><span></span>
+    </div>
+    <div class="ab"><button data-k="b" aria-label="소지품">소지품</button><button class="a" data-k="a" aria-label="조사">조사</button></div>
+  </div>
+
+  <div class="foot">
+    <span class="kb"><i>이동</i><kbd>방향키</kbd><kbd>WASD</kbd><i>조사</i><kbd>Z</kbd><kbd>Space</kbd><i>소지품</i><kbd>X</kbd></span>
+  </div>
+</main>
+
+<script>
+{
+const cv=document.getElementById('cv');let ctx=cv.getContext('2d');
+const lc=document.createElement('canvas');lc.width=320;lc.height=240;const lx=lc.getContext('2d');
+const $=id=>document.getElementById(id);
+const VW=320,VH=240,DV=[[0,1],[-1,0],[1,0],[0,-1]];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ---------- 점 글자 ---------- */
+// 5×7 점으로 찍은 숫자. 꺼진 점도 옅게 남겨서 표시판처럼 보이게 한다.
+const DOT={'0':'01110100011001110101110011000101110','1':'00100011000010000100001000010001110','2':'01110100010000100010001000100011111','3':'11110000010000101110000010000111110','4':'00010001100101010010111110001000010','5':'11111100001111000001000011000101110','6':'00110010001000011110100011000101110','7':'11111000010001000100010000100001000','8':'01110100011000101110100011000101110','9':'01110100011000101111000010001001100'};
+// red 를 주면 글자 속 '13' 두 자만 빨강 묶음(g.r)으로 찍는다(장 표시와 엔딩 카드).
+function dots(el,text,red){
+ let x=0,h='';const rs=new Set();
+ if(red)for(let i=text.indexOf('13');i>=0;i=text.indexOf('13',i+1)){rs.add(i);rs.add(i+1)}
+ [...text].forEach((ch,j)=>{
+  if(ch===':'){[2,4].forEach(r=>h+=`<circle cx="${x+5}" cy="${r*10+5}" r="3.7"/>`);x+=20;return}
+  const g=DOT[ch];let c='';for(let i=0;i<35;i++)c+=`<circle cx="${x+(i%5)*10+5}" cy="${((i/5)|0)*10+5}" r="3.7"${g[i]==='1'?'':' opacity=".13"'}/>`;
+  h+=rs.has(j)?`<g class="r">${c}</g>`:c;x+=60});
+ el.innerHTML=`<svg viewBox="0 0 ${x-10} 70" fill="currentColor" aria-hidden="true">${h}</svg>`;
+}
+document.querySelectorAll('[data-dots]').forEach(el=>dots(el,el.dataset.dots));
+
+/* ---------- 지도 ---------- */
+const MAPS={
+ r12:{name:'12호실',floor:'wood',lamps:[[5,4]],rows:['##########','###N######','#D......W#','#........#','#B.......#','#b.......#','#.......T#','####d#####']},
+ hall:{name:'2층 복도',floor:'wood',lamps:[[4,3],[12,3],[19,3]],rows:['########################','##d####d##K#d####d######','#......................#','#P....................S#','#.....................S#','#######d################','########################']},
+ lobby:{name:'1층 프런트',floor:'check',lamps:[[4,5],[11,5]],rows:['################','##S#####F###Q###','#.............W#','#..CCCH.....AA.#','#..............#','#..............#','#P............P#','#######OO#######','################']},
+ r11:{name:'11호실',floor:'wood',lamps:[[5,4]],rows:['##########','######M###','#W......D#','#........#','#.......B#','#.......b#','#........#','##d#######']},
+ r14:{name:'14호실',floor:'wood',lamps:[[5,4]],rows:['##########','####N#####','#B......W#','#b.......#','#........#','#.....G..#','#T.......#','#######d##']},
+ bath:{name:'공용 화장실',floor:'tile',lamps:[[4,3]],rows:['##MdM###','#,,,,,,#','#,,,,,L#','#,,,,,,#','#,,,,,L#','########']},
+ r13:{name:'13호실',floor:'red',red:1,lamps:[],rows:['##########','#####Q####','#UUU....X#','#........#','#...T....#','#........#','#U......U#','####d#####']}
+};
+for(const k in MAPS){const m=MAPS[k];m.k=k;m.w=m.rows[0].length;m.h=m.rows.length}
+const at=(m,x,y)=>(x<0||y<0||x>=m.w||y>=m.h)?'#':m.rows[y][x];
+const DOORS=[
+ {m:'r12',x:4,y:7,to:'hall',tx:7,ty:2,d:0},
+ {m:'hall',x:7,y:1,to:'r12',tx:4,ty:6,d:3},
+ {m:'hall',x:2,y:1,to:'r11',tx:2,ty:6,d:3,lock:()=>S.day?'낮에는 잠겨 있다.':!has('11호 열쇠')&&'잠겨 있다.'},
+ {m:'r11',x:2,y:7,to:'hall',tx:2,ty:2,d:0},
+ {m:'hall',x:12,y:1,to:'r13',tx:4,ty:6,d:3,lock:()=>(S.day||!S.P.key13)&&(S.night===3&&!S.day?'손잡이가 얼음처럼 차갑다. 열리지 않는다.':'문패가 없는 문. 못이 박혀 있다.')},
+ {m:'r13',x:4,y:7,to:'hall',tx:12,ty:2,d:0},
+ {m:'hall',x:17,y:1,to:'r14',tx:7,ty:6,d:3,lock:()=>S.day?'낮에는 잠겨 있다.':S.night===1&&'잠겨 있다. 안에서 물 떨어지는 소리가 난다.'},
+ {m:'r14',x:7,y:7,to:'hall',tx:17,ty:2,d:0},
+ {m:'hall',x:7,y:5,to:'bath',tx:3,ty:1,d:0},
+ {m:'bath',x:3,y:0,to:'hall',tx:7,ty:4,d:3},
+ {m:'hall',x:22,y:3,to:'lobby',tx:2,ty:2,d:0},
+ {m:'hall',x:22,y:4,to:'lobby',tx:2,ty:2,d:0},
+ {m:'lobby',x:2,y:1,to:'hall',tx:21,ty:3,d:1}
+];
+const doorAt=(mk,x,y)=>DOORS.find(o=>o.m===mk&&o.x===x&&o.y===y);
+const PLATE={2:'11',7:'12',17:'14'},DOORX={r11:2,r12:7,r13:12,r14:17};
+// 문패. 12번 칸의 문은 평소에 문패가 없다. 셋째 밤에는 전부 13이다.
+function plate(tx){
+ const a=S.an;if(S.day)return tx===12?'':PLATE[tx];
+ if(S.night===3)return'13';
+ if(tx===12)return S.P.key13||(a&&a.t==='door13')?'13':'';
+ if(a&&a.t==='twin'&&DOORX[a.to]===tx)return'13';
+ return PLATE[tx];
+}
+const ITEMS={'손전등':'배터리가 반쯤 남은 손전등. 빛이 노랗게 떨린다.','심야 숙박 안내':'규칙 일곱 개가 적힌 종이. 위에서 다시 읽을 수 있다.','11호 열쇠':'붉은 술이 달린 열쇠. 11이라고 새겨져 있다.','퓨즈':'유리관 퓨즈. 아직 쓸 만해 보인다.','13호 열쇠':'녹슨 열쇠. 13이라고 새겨져 있다. 객실은 열두 개라고 했다.','윤슬의 사진':'노란 우산을 든 윤슬. 13이라 적힌 문 앞에 서 있다.','노란 우산':'손잡이에 「윤슬」이라고 적혀 있다. 아직 젖어 있다.'};
+
+/* ---------- 숫자 세기 ---------- */
+// 방문(visit), 시작(start_short, start_full), 첫 선택(first_choice), 첫째 밤 도착(night1)을 한 화면을 열 때마다 한 번씩만 센다.
+// 이름, 별명, 저장 기록, 식별자는 보내지 않는다. STATS_URL 이 비어 있으면 아무 데도 보내지 않는다(지금은 꺼 둠).
+// 집계할 곳을 정하면 주소를 넣는다. 보내는 꼴은 GoatCounter 의 이벤트 주소(…/count?p=이름&e=true)다.
+const STATS_URL='';
+const STATS=new Set();
+function stat(n){
+ if(STATS.has(n))return;STATS.add(n);if(!STATS_URL)return;
+ try{fetch(`${STATS_URL}?p=r13-${n}&e=true&rnd=${Date.now()}`,{mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{})}catch(e){}
+}
+
+/* ---------- 상태 ---------- */
+// S.F 는 그 밤(또는 그 낮)에만 쓰는 표시, S.P 는 끝까지 남는 표시.
+// DEATHS 는 잡힌 횟수. 기록에서 되살아나도 줄지 않고, 13호실 그림 아래 날짜로 남는다.
+let S=null,CP=null,DEATHS=0,mode='title',T=0,TM=[],flash=0,thunderT=0,ltT=25,powerT=0,dip=0,shake=0,ghostT=0,knockT=0,hbT=0,stepT=0,wetT=0,ringT=0,locT=0,brT=0,ambT=12,dripT=1,cpT=0,tickT=0,creakT=0,padT=0,padK=0,czT=-1,GSEEN=0;
+// GSEEN 은 손님이 화면에 보이는 채로 쫓아온 시간(초). 숨어 있는 동안은 세지 않는다. 시험 도구가 읽는다.
+// 기록은 이 브라우저에 남긴다(localStorage, 키 앞머리 r13:). 막혀 있으면(사생활 보호 창 등) 조용히 메모리로만 한다.
+// save 는 마지막 기록, n1~n3 과 d1~d2 는 밤과 낮이 시작될 때, f3 은 셋째 밤 숙박부를 받은 때(엔딩 갈림길)의 기록.
+// ends 는 본 엔딩, seen 은 읽은 대사(원문 줄), opt 는 소리와 목소리 설정. 장 기록은 키가 겹치지 않고, 새 판을 시작하면 지운다.
+const KS='r13:',CHK=['n1','d1','n2','d2','n3','f3'],EK=['bad','regular','bus','umbrella','rain'];
+function sget(k){try{const v=localStorage.getItem(KS+k);return v==null?null:JSON.parse(v)}catch(e){return null}}
+function sset(k,v){try{if(v==null)localStorage.removeItem(KS+k);else localStorage.setItem(KS+k,JSON.stringify(v))}catch(e){}}
+const CH={};CHK.forEach(k=>{const v=sget(k);if(typeof v==='string')CH[k]=v});
+const ENDSEEN=new Set((sget('ends')||[]).filter(k=>EK.includes(k)));
+const SEEN=new Set(Array.isArray(sget('seen'))?sget('seen'):[]);
+function saveSeen(){if(SEEN.size)sset('seen',[...SEEN].slice(-3000))}
+function saveCP(cp){sset('save',(cp||CP)?{v:1,cp:cp||CP,deaths:DEATHS,t:Date.now()}:null)}
+// 장 기록을 남기고, 그보다 뒤의 장 기록(다른 갈래에서 남은 것)은 지운다.
+function trimAfter(k){CHK.slice(CHK.indexOf(k)+1).forEach(x=>{delete CH[x];sset(x,null)})}
+function chapter(k){if(!CP)return;CH[k]=CP;sset(k,CP);trimAfter(k)}
+const ORD=['','첫째','둘째','셋째'];
+const recName=s=>s.day?ORD[s.day]+' 낮':ORD[s.night]+' 밤 '+TIMES[s.clock];
+const has=n=>S.inv.includes(n);
+function give(n){if(!has(n))S.inv.push(n);sfx.get()}
+function take(n){S.inv=S.inv.filter(i=>i!==n)}
+function after(s,fn){TM.push({t:s,fn})}
+// 복도 시계. 규칙대로 대응할 때마다 13분씩 가고, 사흘 밤에 걸쳐 첫 버스 시각 05:10 에 닿는다.
+const TIMES=['03:13','03:26','03:39','03:52','04:05','04:18','04:31','04:44','04:57','05:10'];
+const clockStr=()=>TIMES[S?S.clock:0];
+const clockKo=()=>{const [h,m]=clockStr().split(':');return `${+h}시 ${+m}분`};
+const quota=()=>S.night*3;
+function setClock(){const t=clockStr();dots($('clock'),t);$('clock').setAttribute('aria-label','복도 시계 '+t)}
+function place(m,tx,ty,dir){S.m=m;S.x=tx*16+8;S.y=ty*16+12;S.dir=dir}
+function newGame(name,nick,full){
+ lastGoal=null;noteT=0;S={name,nick,m:'lobby',prev:'',x:0,y:0,dir:3,fr:0,inv:[],F:{},P:{meals:0,heard:[]},night:0,day:0,clock:0,pass:0,deck:[],an:null,tw:null,jr:0,ja:null,hidden:null,hc:0,en:{on:false}};
+ place('lobby',4,4,3);DEATHS=0;CP=null;TM=[];ltT=25;setClock();setG(RG,.05);
+ // 새 판: 지난 판의 마지막 기록과 장 기록은 지운다(본 엔딩과 읽은 대사는 남는다).
+ CHK.forEach(k=>{delete CH[k];sset(k,null)});sset('save',null);
+ stat(full?'start_full':'start_short');prologue(full);
+}
+
+/* ---------- 소리 ---------- */
+// 효과음 일부: Kenney "RPG Sounds" (CC0, kenney.nl). 나머지는 Web Audio 합성.
+let AC=null,MG=null,NB=null,RG=null,BZ=null,DR=null,muted=false;
+const SMP={},STEPS=['footstep00','footstep01','footstep02','footstep03'];
+const SN=[...STEPS,'doorOpen_1','doorOpen_2','doorClose_1','doorClose_3','creak1','creak2','creak3','bookOpen','bookFlip1','bookFlip2','bookClose','cloth1','cloth2','metalClick','metalLatch','handleCoins','dropLeather','beltHandle1'];
+const pick=a=>a[(Math.random()*a.length)|0];
+// 아이폰 무음 스위치. 오디오 세션을 '재생'으로 두고(지원하는 기기만), 첫 탭 때 소리 없는 <audio playsinline loop> 를 돌려
+// 웹 오디오(음성 포함)가 무음 모드에서도 나게 한다. 실기기에서 확인하지 못한 우회라 둘 다 실패해도 조용히 지나간다.
+let SIL=null;
+function silentWav(){
+ const n=4410,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+ v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
+}
+function unmute(){
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ try{
+  if(!SIL){SIL=document.createElement('audio');SIL.setAttribute('playsinline','');SIL.setAttribute('webkit-playsinline','');SIL.loop=true;SIL.preload='auto';SIL.src=silentWav()}
+  if(SIL.paused){const p=SIL.play();if(p&&p.catch)p.catch(()=>{})}
+ }catch(e){}
+}
+// 음성과 효과음 mp3 는 페이지를 열 때 미리 받아 두고(RAW), 첫 탭(audio)에서는 디코드만 한다.
+const RAW={};let PRE=0;
+function fetchRaw(k,u){RAW[k]=fetch(u).then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)PRE++;return b}).catch(()=>null)}
+function decodeRaw(k){(RAW[k]||Promise.resolve(null)).then(b=>b&&new Promise((ok,no)=>AC.decodeAudioData(b.slice(0),ok,no))).then(b=>{if(b)SMP[k]=b}).catch(()=>{})}
+function audio(){
+ unmute();
+ if(AC){AC.resume&&AC.resume();return}
+ try{
+  AC=new (window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=muted?0:.9;MG.connect(AC.destination);
+  const len=AC.sampleRate*2;NB=AC.createBuffer(1,len,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+  const s=AC.createBufferSource();s.buffer=NB;s.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=1100;RG=AC.createGain();RG.gain.value=.05;s.connect(f);f.connect(RG);RG.connect(MG);s.start();
+  DR=AC.createGain();DR.gain.value=0;DR.connect(MG);
+  [46,46.7,69.3].forEach(fr=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=fr;g.gain.value=.3;o.connect(g);g.connect(DR);o.start()});
+  BZ=AC.createGain();BZ.gain.value=0;const bo=AC.createOscillator(),bf=AC.createBiquadFilter();bo.type='sawtooth';bo.frequency.value=120;bf.type='bandpass';bf.frequency.value=240;bf.Q.value=4;bo.connect(bf);bf.connect(BZ);BZ.connect(MG);bo.start();
+  VOX.forEach(n=>decodeRaw('v:'+n));SN.forEach(decodeRaw);
+ }catch(e){AC=null}
+}
+function setG(g,v){if(g&&AC&&g._v!==v){g._v=v;g.gain.setTargetAtTime(v,AC.currentTime,.25)}}
+function play(n,o={}){
+ const b=SMP[n];if(!AC||!b)return false;const {v=1,r=1,pan=0,d=0,lp=0}=o;
+ const t=AC.currentTime+d,s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=r;let node=s;
+ if(lp){const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;node.connect(f);node=f}
+ const g=AC.createGain();g.gain.value=v;node.connect(g);let out=g;
+ if(pan&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);out=p}
+ out.connect(MG);s.start(t);return true;
+}
+const ps=(n,o)=>()=>play(n,o);
+function tone(fr,dur,type,vol,slide=0,delay=0){
+ if(!AC)return;const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();
+ o.type=type;o.frequency.setValueAtTime(fr,t);if(slide)o.frequency.linearRampToValueAtTime(Math.max(20,fr+slide),t+dur);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(g);g.connect(MG);o.start(t);o.stop(t+dur+.05);
+}
+function nz(dur,vol,type,freq,delay=0){
+ if(!AC)return;const t=AC.currentTime+delay,s=AC.createBufferSource();s.buffer=NB;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;
+ const g=AC.createGain();g.gain.setValueAtTime(Math.max(.0002,vol),t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ s.connect(f);f.connect(g);g.connect(MG);s.start(t,Math.random());s.stop(t+dur+.05);
+}
+// 속삭임: 포먼트가 흔들리는 대역 잡음
+function whisper(dur=1.4,vol=.1,delay=0){
+ if(!AC)return;const t=AC.currentTime+delay,s=AC.createBufferSource();s.buffer=NB;s.loop=true;
+ const f=AC.createBiquadFilter();f.type='bandpass';f.Q.value=7;f.frequency.setValueAtTime(1800,t);
+ const g=AC.createGain();g.gain.setValueAtTime(.0001,t);
+ for(let i=1;i<dur*7;i++){f.frequency.linearRampToValueAtTime(800+Math.random()*2800,t+i/7);g.gain.linearRampToValueAtTime(vol*(.2+Math.random()*.8),t+i/7)}
+ g.gain.linearRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(MG);s.start(t,Math.random());s.stop(t+dur+.1);
+}
+// 숨소리 (들숨/날숨)
+function breath(inh,vol=.07){
+ if(!AC)return;const t=AC.currentTime,s=AC.createBufferSource();s.buffer=NB;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=inh?900:600;f.Q.value=.8;
+ const g=AC.createGain(),a=inh?.45:.25,b=inh?.35:.7;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+a);g.gain.linearRampToValueAtTime(.0001,t+a+b);
+ s.connect(f);f.connect(g);g.connect(MG);s.start(t,Math.random());s.stop(t+a+b+.1);
+}
+// 손님의 콧노래: 단조 자장가
+function hum(vol=.05){
+ if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),lfo=AC.createOscillator(),ld=AC.createGain(),f=AC.createBiquadFilter(),g=AC.createGain();
+ o.type='triangle';lfo.frequency.value=5.5;ld.gain.value=4;lfo.connect(ld);ld.connect(o.frequency);f.type='lowpass';f.frequency.value=650;
+ const N=[196,185,165,147,165,185,175,147];N.forEach((n,i)=>o.frequency.setValueAtTime(n,t+i*.5));
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.3);g.gain.setValueAtTime(vol,t+N.length*.5-.4);g.gain.linearRampToValueAtTime(.0001,t+N.length*.5);
+ o.connect(f);f.connect(g);g.connect(MG);o.start(t);lfo.start(t);o.stop(t+N.length*.5+.1);lfo.stop(t+N.length*.5+.1);
+}
+const sfx={
+ step:()=>{const tile=S&&MAPS[S.m].floor==='tile';if(!play(pick(STEPS),{v:tile?.18:.24,r:tile?1.3:.85+Math.random()*.2}))nz(.05,.035,'highpass',1800);if(!tile&&Math.random()<.04)sfx.creak(.12,1.3)},
+ wet:(v,pan)=>{play(pick(STEPS),{v:.55*v,r:.6,lp:650,pan});nz(.14,.12*v,'lowpass',360)},
+ door:()=>{if(play(pick(['doorOpen_1','doorOpen_2']),{v:.55}))play(pick(['doorClose_1','doorClose_3']),{v:.45,d:.45});else{tone(110,.45,'sawtooth',.04,45);nz(.25,.06,'bandpass',600)}},
+ farDoor:()=>play('doorClose_1',{v:.18,lp:500,r:.85}),
+ locked:()=>{play('metalLatch',{v:.55,r:.9});play('metalLatch',{v:.45,r:1.05,d:.18})},
+ book:()=>play('bookOpen',{v:.55}),flip:()=>play(pick(['bookFlip1','bookFlip2']),{v:.55}),bookClose:()=>play('bookClose',{v:.5}),
+ drawer:()=>{play('creak2',{v:.35,r:1.6});play('beltHandle1',{v:.45,d:.15})},
+ key:()=>play('handleCoins',{v:.45,r:1.25}),
+ click:()=>play('metalClick',{v:.6}),latch:()=>play('metalLatch',{v:.7}),
+ creak:(v=.4,r=1)=>play(pick(['creak1','creak2','creak3']),{v,r}),
+ cloth:()=>play(pick(['cloth1','cloth2']),{v:.55}),
+ drop:()=>play('dropLeather',{v:.7,r:.8}),
+ get:()=>{tone(784,.18,'triangle',.1);tone(1175,.35,'triangle',.07,0,.09)},
+ sting:()=>{[220,233,311,466].forEach((f,i)=>tone(f,1.6,'sawtooth',.03,-f*.25,i*.02));nz(1.2,.22,'lowpass',260)},
+ screech:()=>[1244,1318].forEach(f=>tone(f,1,'sawtooth',.018,-180)),
+ whoosh:()=>{tone(320,.6,'sawtooth',.04,-260);nz(.6,.18,'bandpass',1200)},
+ gasp:()=>{nz(.28,.16,'bandpass',1500);breath(true,.09)},
+ beat:v=>{tone(62,.14,'sine',.5*v,-25);tone(56,.14,'sine',.38*v,-25,.17)},
+ thunder:()=>{nz(2.6,.45,'lowpass',150);nz(.5,.2,'lowpass',900);sfx.creak(.2,.6)},
+ ring:v=>{for(let i=0;i<8;i++){tone(440,.05,'sine',.06*v,0,i*.06);tone(480,.05,'sine',.06*v,0,i*.06)}},
+ hangup:()=>[0,.4,.8].forEach(d=>tone(480,.25,'sine',.05,0,d)),
+ bell:(v=1)=>{tone(1760,1.8,'sine',.12*v);tone(2637,1.3,'sine',.05*v);tone(3520,.7,'sine',.03*v)},
+ drip:()=>tone(1500+Math.random()*400,.12,'sine',.05,-800),
+ knock:(v=1,f=220,d=0)=>{[0,.3,.6].forEach(t=>nz(.09,.4*v,'lowpass',f,d+t))},
+ upstep:()=>play(pick(STEPS),{v:.15,lp:400,r:.7,d:.4}),
+ // 아래층에서 울리는 종 세 번(멀고 작게), 복도를 오른쪽에서 왼쪽으로 지나가는 젖은 발소리, 등 뒤의 숨소리, 열린 문의 삐걱임과 물방울
+ farbell:()=>[0,1.15,2.3].forEach(d=>{tone(1760,1.3,'sine',.035,0,d);tone(2637,.9,'sine',.012,0,d)}),
+ pass:()=>{for(let i=0;i<6;i++)play(pick(STEPS),{v:.2,r:.6,lp:600,pan:.8-i*.32,d:i*.5})},
+ behind:()=>{breath(true,.05);after(.85,()=>breath(false,.04))},
+ ajar:()=>{sfx.creak(.35,.55);tone(1500,.12,'sine',.04,-800,.7)},
+ plate:()=>{tone(98,.9,'sine',.07,-6);tone(103.8,.9,'sine',.05,-6)},
+ power:()=>{play('metalLatch',{v:.8,r:.7});tone(55,1.2,'square',.05,10);nz(.15,.2,'highpass',3000)},
+ beep:()=>tone(1500,.06,'square',.03),
+ err:()=>{tone(180,.28,'square',.05);tone(170,.3,'square',.05,0,.32)},
+ caught:()=>{play('dropLeather',{v:.8,r:.6});tone(90,1.8,'sawtooth',.12,-50);nz(1.8,.35,'bandpass',800);[760,820].forEach(f=>tone(f,1.1,'sawtooth',.04,-450))},
+ chirp:()=>{for(let i=0;i<7;i++)tone(2400+Math.random()*900,.08,'sine',.035,900,i*.28+Math.random()*.1)},
+ blip:f=>tone(f||520,.03,'square',.013)
+};
+
+/* ---------- 목소리 (미리 뽑은 일본어 음성, 자막은 한글) ---------- */
+let VO=true,vsrc=null;const VLOG=[];
+const VOX=['greet','bell1','bell2','bell3','k_p1','k_p2','k_p3','k_p4','k_p5','k_p6','k_p7','k_n1a','k_n1b','k_n1c','k_n1d','k_n1e','k_call','k_n2a','k_n2b','k_n2c','k_n2d','k_n2e','k_d2a','k_d2b','k_d2c','k_d2d','k_d2f','k_d2e','k_f1','k_n3a','k_n3b','k_n3c','k_u1','t_1','t_2','t_3','t_4a','t_4b','t_5','t_6','t_7a','t_8','t_9a','t_9b','t_fest','c_1','c_2','c_3','c_4','v_1','v_2','v_3','ph_1','ph_2','ph_3','g_1','g_b1','g_b2','g_b3','g_b4','g_b5','g_b6','g_c','g_nick','s_1','s_2','s_3','s_4'];
+SN.forEach(n=>fetchRaw(n,'sfx/'+n+'.mp3'));VOX.forEach(n=>fetchRaw('v:'+n,'voice/'+n+'.mp3'));
+const WHO={kohaku:'코하쿠',tome:'여주인',cop:'순경',gran:'할머니',crowd:'마을 사람들',guest:'우산 손님',phone:'전화',sis:'윤슬',voice:'계단 쪽의 목소리',ghost:'누군가',note:'공책의 손글씨'};
+const BLIP={me:640,guest:170,phone:300,note:420,ghost:900};
+function hush(){if(vsrc){try{vsrc.stop()}catch(e){}vsrc=null}}
+// 음성을 틀고 길이(초)를 돌려준다. 꺼 두었거나 아직 못 불러왔으면 0.
+function vplay(id,vol=1,tel=false){
+ hush();const b=SMP['v:'+id];if(!AC||!b||!VO)return 0;
+ const src=AC.createBufferSource(),g=AC.createGain();src.buffer=b;g.gain.value=vol;let n=src;
+ if(tel){const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=1700;f.Q.value=1.1;src.connect(f);n=f}
+ n.connect(g);g.connect(MG);src.start();vsrc=src;src.onended=()=>{if(vsrc===src)vsrc=null};return b.duration;
+}
+// 쫓아오는 손님이 내는 말. 속삭임과 낮은 울림을 깔고 음성을 얹는다.
+// 밥을 먹어 마을 말이 들리기 시작했으면 자막도 1.8초 띄운다(숨어 있으면 숨는 줄 끝에, 아니면 아래쪽 짧은 줄에).
+const BARK={g_b1:'우산은 챙기셨나요…?',g_b2:'어디 가셨어요…?',g_b3:'거기 있죠…?',g_b4:'13호실로 돌아가셔야죠.',g_b5:'찾았다.',g_b6:'같이 가요.'};
+let BK='',BKT=0;
+function bark(vol,id){whisper(1.4,.04*vol);tone(55,1.4,'sine',.08*vol);vplay(id,clamp(vol,0,1));
+ if(S&&S.P.meals&&BARK[id]){BK='"'+BARK[id]+'"';BKT=1.8;if(S.hidden)hb(HBB);else note(BK,1.8,'우산 손님')}}
+
+/* ---------- 대화 ---------- */
+// 대사 앞에 '@누구:' 를 붙이면 이름표가 붙고, '@누구#음성:' 이면 voice/<음성>.mp3 도 튼다. {n} 은 이름, {k} 는 별명.
+// 줄 사이에 함수를 넣으면 그 자리에서 실행하고, {t,opts,cb,def} 를 넣으면 선택지를 띄운다.
+// def 는 처음 커서 자리(없으면 0). -1 이면 아무것도 고르지 않은 채 뜨고, 방향키를 눌러야 커서가 생긴다(되돌릴 수 없는 선택).
+// 선택지가 뜬 뒤 CHOOSE_LOCK 초 동안은 고르는 입력(키, 터치, 단추)을 받지 않는다. 대사를 넘기던 손에 골라지지 않게.
+const CHOOSE_LOCK=.35;
+const msgEl=$('msg'),msgT=$('msgT'),chEl=$('choices'),moreEl=$('more'),vnEl=$('vn');
+let Q=[],qDone=null,full='',shown=0,typing=false,pend=null,cIdx=0,who=null,tsp=34,vox=false;
+const fill=t=>t.replace(/\{n\}/g,S.name).replace(/\{k\}/g,S.nick);
+// 여주인, 순경, 할머니, 윤슬이 말하는 대화는 그 인물의 그림을 도트 화면 위에 띄운다. 마을 사람들(crowd)은 그림 없이 지도만 어둡게.
+const CAST={tome:1,cop:1,gran:1,sis:1,crowd:1};let castOn=false;
+function castFace(w,v){return w==='tome'?(/^t_(3|4b|8|9a|9b)$/.test(v||'')?'tome-cold':'tome'):w==='sis'?(S.P.gave?'sis-face':'sis-hidden'):w}
+function castOpen(lines){if(!vnEl.hidden)return;for(const l of lines){const m=typeof l==='string'&&/^@(\w+)(?:#(\w+))?:/.exec(l);if(m&&CAST[m[1]]){vn(1,S.day,'map');face(castFace(m[1],m[2]));return}}}
+function castEnd(){if(castOn||cgWant||vnEl.classList.contains('duo'))vn(0)}
+function say(lines,cb){cgShow('');Q=[...lines];qDone=cb||null;mode='msg';castOpen(Q);next()}
+function ask(text,opts,cb,def){cgShow('');Q=[{t:text,opts,cb,def}];qDone=null;mode='msg';next()}
+function next(){
+ pend=null;chEl.innerHTML='';unNudge();moreEl.hidden=true;hush();
+ while(mode==='msg'&&Q.length&&typeof Q[0]==='function')Q.shift()();
+ if(mode!=='msg')return;
+ if(!Q.length){msgEl.hidden=true;mode='play';castEnd();const c=qDone;qDone=null;c&&c();return}
+ let l=Q.shift();who=null;tsp=34;vox=false;const key=typeof l==='object'?l.t:l;
+ if(typeof l==='object'){pend=l;full=fill(l.t)}
+ else{const m=/^@(\w+)(?:#(\w+))?:([\s\S]*)$/.exec(l);
+  if(m){who=m[1];full=fill(m[3]);if(castOn&&CAST[who])face(castFace(who,m[2]));
+   if(m[2]){VLOG.push(m[2]);const d=vplay(m[2],1,who==='phone');if(d>0){vox=true;tsp=clamp(full.length/(d*.8),10,60)}}
+   else if(who==='guest'||who==='ghost')whisper(1.2,.05)}
+  else full=fill(l)}
+ // 한 번 읽은 줄(이름과 별명을 넣기 전의 원문 기준)은 다시 할 때 글자가 바로 찍힌다. 음성은 그대로 난다.
+ if(SEEN.has(key))tsp=400;else SEEN.add(key);
+ shown=0;typing=true;msgT.textContent='';msgEl.hidden=false;msgEl.dataset.who=who||'';
+ msgEl.dataset.name=who==='me'?S.name:who==='kohaku'&&!S.night?'야간 직원':(WHO[who]||'');
+}
+function finishType(){
+ typing=false;msgT.textContent=full;
+ if(pend){pend.t0=T;cIdx=pend.def==null?0:pend.def;pend.opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=o;b.onclick=()=>{if(!pend||locked())return;cIdx=i;choose()};chEl.appendChild(b)});markChoice()}
+ else moreEl.hidden=false;
+}
+function markChoice(){[...chEl.children].forEach((b,i)=>b.classList.toggle('sel',i===cIdx))}
+const locked=()=>!!pend&&!typing&&T-pend.t0<CHOOSE_LOCK;
+// 선택 뒤에 남은 줄이 있으면 이어서 읽는다. cb 가 say() 를 부르면 그쪽이 이긴다.
+function choose(){const p=pend;pend=null;chEl.innerHTML='';unNudge();msgEl.hidden=true;mode='play';p.cb(cIdx);if(mode==='play'&&(Q.length||qDone)){mode='msg';next()}else if(mode==='play')castEnd()}
+function advance(){if(typing)finishType();else if(pend){if(locked())return;if(cIdx>=0)choose();else nudge()}else next()}
+// 커서 없이 뜬 선택지(기본값 없음, 되돌릴 수 없는 것)에서 조사 키, X, 탭이 들어오면 고르지는 않고 짧은 소리와 함께
+// 단추 테두리를 한 번 깜빡이고 고르는 법 한 줄을 붙인다(실수로 고르는 것은 막고, 막힌 느낌은 없게).
+function nudge(){if(!pend||typing||cIdx>=0||locked())return;sfx.blip(440);chEl.dataset.hint=TOUCH.matches?'고를 단추를 누른다':'방향키로 고른 뒤 조사 키';chEl.classList.remove('nudge');void chEl.offsetWidth;chEl.classList.add('nudge')}
+function unNudge(){delete chEl.dataset.hint;chEl.classList.remove('nudge')}
+// 코하쿠 대면 화면. f 는 표정(smile, surprised, smug, eerie), 'dark' 는 인물 없이 어둡게.
+function vn(on,day,bg){vnEl.hidden=!on;vnEl.dataset.day=day?'1':'';vnEl.dataset.bg=bg||'inn';castOn=!!on&&bg==='map';vnEl.classList.remove('duo');if(!on){face(null);cgWant=''}artSync()}
+function face(f){vnEl.querySelectorAll('.who').forEach(i=>i.classList.toggle('on',i.dataset.f===f));vnEl.dataset.mood=f==='eerie'||f==='dark'?f:''}
+const fc=f=>()=>face(f);
+// 카운터에 고개 숙인 두 사람. 어느 쪽이 진짜인지 보이지 않게 같은 그림자 둘로만 그린다.
+const duo=()=>{prepareDuo();vn(1);face(null);vnEl.classList.add('duo')};
+// 카운터 앞판과 두 그림자는 이미 있는 그림에서 떠낸다(한 번만)
+let prepareDuo;
+{const make=(cls,src,fn)=>{const c=document.createElement('canvas');c.className=cls;c.width=1152;c.height=768;vnEl.insertBefore(c,vnEl.querySelector("canvas.fg"));const go=()=>fn(c.getContext('2d'),src);if(src.complete&&src.naturalWidth)go();else src.addEventListener('load',go,{once:true});return c};
+ const bg=vnEl.querySelector('.bg');prepareDuo=()=>{if(vnEl.querySelector('canvas.two'))return;make('two',vnEl.querySelector('.who'),(x,i)=>{
+  // 검은 몸 하나를 만들어 두 번 놓는다. 등이 있는 오른쪽 윤곽에만 놋쇠빛이 스친다.
+  const h=690,w=Math.round(h*i.naturalWidth/i.naturalHeight),cut=c=>{const t=document.createElement('canvas');t.width=w;t.height=h;const g=t.getContext('2d');g.drawImage(i,0,0,w,h);g.globalCompositeOperation='source-in';g.fillStyle=c;g.fillRect(0,0,w,h);return t},rim=cut('#7a5a26'),body=cut('#08080b');
+  for(const X of [425,855]){const one=document.createElement('canvas');one.width=w;one.height=h;const g=one.getContext('2d');g.drawImage(rim,0,0);g.globalCompositeOperation='source-atop';g.drawImage(body,-4,3);x.drawImage(one,X-w/2,96)}})};
+ make('fg',bg,(x,i)=>{const y=Math.round(i.naturalHeight*.772),s=768/i.naturalHeight;x.drawImage(i,0,y,i.naturalWidth,i.naturalHeight-y,0,y*s,1152,768-y*s)})}
+
+/* ---------- 삽화 ---------- */
+// 이야기의 한 장면을 크게 보여 주는 4:3 그림. 대사 줄 사이에 cg('이름') 을 넣으면 그 줄부터 뜨고, cg('') 에서 걷힌다. 대사가 끝나도 걷힌다.
+// 그림은 덤이다. 아직 못 받았거나 실패하면 원래 화면(대면 그림, 도트 지도)이 그대로 보이고, 대사와 시간과 난수와 기록은 달라지지 않는다.
+// 늦게 받은 그림은 그 대사가 아직 떠 있을 때만 나타난다. 미리 받는 것은 다음에 나올 한 장뿐이다(cgAhead, pre).
+const CG={'photo-yoon':'img/cg/photo-yoon.webp','bell-smile':'img/cg/bell-smile.webp','bell-stop':'img/cg/bell-stop.webp','key-door':'img/cg/key-door.webp','photo-me':'img/cg/photo-me.webp',umbrella:'img/cg/umbrella.webp'};
+const CGI={},cgEl=$('cg'),cutEl=$('cut'),artEl=$('artbg');let cgWant='';
+function cgLoad(n){
+ let c=CGI[n];if(!CG[n]||(c&&!(c.bad&&performance.now()-c.bad>2e4)))return;
+ const i=new Image();c=CGI[n]={img:i,ok:false,bad:0};i.alt='';i.dataset.n=n;const ok=()=>{c.ok=true;artSync()};
+ i.onload=()=>i.decode().then(ok,ok);i.onerror=()=>{c.bad=performance.now()};i.src=CG[n];
+}
+const pre=n=>()=>cgLoad(n);
+function cgShow(n){if(!n&&!cgWant)return;cgWant=n;cgLoad(n);artSync()}
+const cg=n=>()=>cgShow(n);
+// 지금 뜬 것에 맞춰 무대를 나눈다: art 는 그림과 대사 띠, cast 는 지도 위의 인물
+function artSync(){
+ const c=CGI[cgWant],i=c&&c.ok?c.img:null,inn=!vnEl.hidden&&vnEl.dataset.bg==='inn',art=!!i||inn,s=$('stage').classList;
+ s.toggle('art',art);s.toggle('cast',!art&&!vnEl.hidden);
+ if(i&&i.parentNode!==cgEl){cgEl.append(i);void i.offsetWidth}
+ for(const k of cgEl.children)k.classList.toggle('on',k===i);
+ cgEl.hidden=!art;
+ if(art){const src=i?i.src:vnEl.querySelector('.bg').src;let b=artEl.firstChild;if(!b){b=new Image();b.alt='';artEl.append(b)}if(b.dataset.k!==(i?cgWant:'bg')){b.dataset.k=i?cgWant:'bg';b.src=src}}
+}
+// 다음에 나올 그림 한 장만 미리 받는다
+function cgAhead(){
+ if(!S)return cgLoad('photo-yoon');const F=S.F,P=S.P;
+ cgLoad(S.day?(S.day===2&&!F.cop?'photo-me':''):S.night===1?(F.fled?'photo-yoon':F.k11&&(!S.pass||firstTwin())?'key-door':''):S.night===2?(!P.safe?'photo-yoon':!P.umb?'umbrella':''):'');
+}
+// 첫째 밤, 열쇠를 받고 처음 나선 복도에서 11호 문패가 13으로 바뀐 때. 열쇠와 문 그림은 이 복도에서만 쓴다.
+const firstTwin=()=>!!S&&S.m==='hall'&&S.night===1&&!S.day&&S.pass===1&&!!S.an&&S.an.t==='twin'&&S.an.to==='r11';
+// 그 문 앞까지 갔다가 돌아서면 2.8초 동안 구석에 비친다. 문패를 스스로 알아본 다음이라 답을 먼저 알려 주지 않고, 걸음과 시계는 그대로 흐른다.
+let cutT=0,cutAn=null,cutNear=null;
+function cutOff(){cutT=0;cutEl.hidden=true;cutEl.textContent=''}
+function updCut(dt){
+ if(cutT>0){cutT-=dt;if(cutT<=0||mode!=='play'||S.an!==cutAn)cutOff();return}
+ if(mode!=='play'||S.en.on||S.an===cutAn||!firstTwin())return;
+ const d=Math.abs(S.x-40);if(d<44)cutNear=S.an;
+ else if(d>58&&cutNear===S.an){cutAn=S.an;const c=CGI['key-door'];if(!c||!c.ok)return;const i=new Image();i.alt='';i.src=c.img.src;cutEl.replaceChildren(i);cutEl.hidden=false;cutT=2.8}
+}
+// 소지품에 붙는 그림. 받지 못하면 글만 남는다.
+const ITEMCG={'11호 열쇠':()=>firstTwin()?'key-door':'','윤슬의 사진':()=>'photo-yoon','노란 우산':()=>'umbrella'};
+
+/* ---------- 이야기 ---------- */
+const NUM=['하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열','열하나','열둘','열셋'];
+// 밤마다 복도에 나오는 이상 현상의 묶음. '' 은 아무 일도 없는 복도, plant 는 죽은 화분에 잎이 돋은 함정(아무 일도 없는 것과 같다).
+// 밤이 시작될 때 이 묶음을 섞어 S.deck 에 넣고, 복도에 들어설 때마다 차례로 꺼낸다. 같은 종류는 연달아 나오지 않는다.
+// 첫째 밤은 규칙 하나로 뚜렷한 것, 둘째 밤은 규칙끼리 부딪치는 것(clash: 가는 시계와 발자국, bell3: 아래층 종 세 번),
+// 셋째 밤은 미묘하거나 뒤집힌 것(shadow: 그림자 둘, ajar: 내가 열었던 13호 문이 한 뼘 열림). stepsby 는 둘째·셋째 밤의 함정
+// (발자국이 어느 문 앞에서도 끊기지 않고 복도 끝까지 이어짐. 규칙 6은 '끊겨 있으면'이라 아무 일도 없는 것과 같다).
+const SEQ={1:['twin','call','','steps','door13','stairs13','','twin','steps','call','door13'],
+           2:['steps','clock','twin','','call','door13','clash','stairs13','bell3','steps','twin','call','plant','clash','bell3','stepsby'],
+           3:['call','clock','steps','','stairs13','clock','call','shadow','plant','ajar','stepsby','shadow','steps']};
+function shuffleDeck(pool,last){
+ for(let tries=0;tries<40;tries++){
+  const rest=[...pool],out=[];let prev=last;
+  while(rest.length){const ok=[];rest.forEach((t,j)=>{if(t!==prev)ok.push(j)});if(!ok.length)break;prev=rest.splice(ok[(Math.random()*ok.length)|0],1)[0];out.push(prev)}
+  if(!rest.length)return out;
+ }
+ return [...pool];
+}
+// 첫째 밤 첫 판정은 늘 11호 문패(가르치는 판정)다.
+function newDeck(n){
+ const pool=[...SEQ[n]];
+ if(n!==1)return shuffleDeck(pool);
+ pool.splice(pool.indexOf('twin'),1);return ['twin',...shuffleDeck(pool,'twin')];
+}
+function deal(i){
+ while(i>=S.deck.length)S.deck.push(...shuffleDeck(SEQ[S.night],S.deck[S.deck.length-1]));
+ return S.deck[i];
+}
+// 밥을 먹지 않은 동안은 빠른 일본어를 알아듣지 못한다. part 를 주면 귀에 걸린 낱말 몇 개만 보인다(알아들은 만큼).
+const hard=(l,part)=>S.P.meals?l:l.replace(/:[\s\S]*$/,':'+(part?part+' (나머지는 알아듣지 못했다.)':'(낮고 빠른 말. 알아듣지 못했다.)'));
+function goal(){
+ const F=S.F,P=S.P;
+ if(S.day===1)return !F.tome||!F.cop?'1층에 내려가 사람들에게 묻는다':'12호실로 돌아가 밤을 기다린다';
+ if(S.day===2)return !F.tome?'1층에 내려가 여주인을 만난다':!F.kd?'계단 옆에 서 있는 코하쿠와 이야기한다':'12호실로 돌아가 밤을 기다린다';
+ if(!S.night)return '체크인한다';
+ if(S.en.on)return '규칙 3. 가까운 옷장에 들어가 열셋까지 센다';
+ const push=`복도에서 평소와 다른 것을 찾아 규칙대로 대응한다. 시계를 ${TIMES[quota()]}까지`;
+ if(S.night===1){
+  if(!P.light)return '책상 위를 살핀다';
+  if(!F.k11)return '1층 프런트로 내려간다';
+  if(!F.fuse&&!P.power)return '11호실 서랍에서 퓨즈를 찾는다';
+  if(!P.power)return '1층 두꺼비집에 퓨즈를 끼운다';
+  if(!F.call)return '울리는 전화를 받는다';
+ }else if(S.night===2){
+  if(!F.hint)return '프런트의 코하쿠에게 묻는다';
+  if(!P.key13)return '14호실 금고를 연다. 번호는 그 손님이 들어온 시각';
+  if(!F.r13)return '13호 열쇠로 문패 없던 문을 연다';
+  if(S.clock>=quota()&&!F.rc)return '1층에서 발소리가 여럿 난다. 내려가 본다';
+ }else{
+  if(S.clock>=9)return F.fin?'정문으로 나간다. 그 전에 할 일이 남았는지 살핀다':'프런트의 코하쿠에게 간다';
+  if(!F.tw)return '1층 프런트로 내려간다';
+  return push;
+ }
+ return S.clock<quota()?push:'12호실 이불에 눕는다';
+}
+// 지금 할 일이 가리키는 방. 문패와 발자국은 이 방을 먼저 노린다(못 보고 곧장 가면 걸린다).
+function goalRoom(){
+ const F=S.F,P=S.P;
+ if(S.night===1){if(!P.light)return'r12';if(!F.k11)return'lobby';if(!F.fuse&&!P.power)return'r11';if(!P.power||!F.call)return'lobby'}
+ else if(S.night===2){if(!F.hint)return'lobby';if(!P.key13)return'r14';if(!F.r13)return'r13';if(S.clock>=quota()&&!F.rc)return'lobby'}
+ else if(S.night===3)return S.clock>=9||!F.tw?'lobby':'';
+ return S.clock>=quota()?'r12':'';
+}
+// 복도에서 들어갈 수 있는 문인지. 잠긴 방(첫째 밤 14호 등)은 이상 현상의 대상이 되지 않는다.
+const openFromHall=r=>{const d=DOORS.find(o=>o.m==='hall'&&o.to===r);return !!d&&!(d.lock&&d.lock())};
+function aim(t,i){
+ const set=(t==='twin'?['r11','r12','r14']:['r11','r12','r14','bath','r13']).filter(openFromHall),g=goalRoom();
+ if(!set.length)return'';
+ return set.includes(g)?g:set[i%set.length];
+}
+// 복도 시계. n 만큼 움직이고, why 는 알림 앞에 붙는 까닭.
+// 그 밤 할당량에 닿은 뒤로는 더 가지도, 되돌아가지도 않는다(잡혀서 다시 할 때만 빼고). 그 뒤에 맞게 피한 것도 알린다.
+function tickClock(n,why){
+ const lo=(S.night-1)*3,q=quota(),b=S.clock;
+ if(b>=q){toast(n>0?'시계는 이미 다 갔다. 그래도 규칙은 지켰다':'되돌아왔다. 시계는 그대로다',2.6);return}
+ S.clock=clamp(b+n,lo,q);
+ if(S.clock===b){if(n<0)toast('되돌아왔다. 시계는 그대로다',2.4);return}
+ setClock();
+ if(n>0){tone(1568,.5,'sine',.08);tone(2093,.9,'sine',.05,0,.12);toast((why||'규칙을 지켰다')+'. 시계 '+clockStr()+' / '+TIMES[q],3);
+  const dawn=S.night===3&&S.clock>=9&&!S.F.dawn;if(dawn){S.F.dawn=1;S.F.dq=1}setCP();
+  if(dawn)after(S.m==='lobby'?.05:1.2,dawnSay)}
+ else{tone(392,.6,'sine',.07,-120);toast('시계가 13분 되돌아갔다. '+clockStr(),2.6);capCP()}
+}
+// 시계가 거꾸로 가면 기록의 시계도 같이 내린다. 잡혀서 다시 하는 쪽이 살아남는 쪽보다 이득이 되지 않게.
+function capCP(){
+ if(!CP)return;const c=JSON.parse(CP);
+ if(c.night!==S.night||c.day!==S.day||c.clock<=S.clock)return;
+ c.clock=S.clock;if(c.night===3&&c.clock<9)Object.assign(c.F,{dawn:0,vf:0,dq:0,fin:0,bellN:0,last:0});CP=JSON.stringify(c);saveCP();
+}
+// 셋째 밤 시계가 5시 10분에 닿았을 때. 이미 1층이면 프런트 쪽 대사를 같이 한다.
+function dawnSay(){
+ const F=S.F,lob=S.m==='lobby';F.dq=0;
+ const l=['멀리서 버스 엔진 소리가 들린다.','@me:5시 10분. 첫 버스야.'];
+ if(lob&&!F.vf){F.vf=1;l.push('프런트의 시계도 5시 10분이다. 정문 유리 너머가 희미하게 밝다.');if(S.P.ans)l.push(gateCut,'정문 옆에 우산을 쓴 사람이 서 있다. 쫓아오지 않는다.')}
+ l.push(()=>{if(castOn)vn(0)},lob?(F.fin?'정문 빗장이 풀렸을 것이다.':'코하쿠에게 가 봐야 한다.'):'1층으로 내려가야 한다.');
+ say(l,()=>{if((S.m==='hall'||S.m==='lobby')&&!S.F.last&&!S.en.on)finalChase()});
+}
+// 셋째 밤 5시 10분 뒤의 마지막 추격. 프런트에서 마무리하기 전에 한 번 꼭 쫓긴다.
+// 복도에서는 계단 쪽(화면 안에서 가장 오른쪽 칸)에 손님이 바로 보이게 올라오고, 1층에 있으면 계단에서 내려온다.
+// 방 안에서 5시 10분이 되면 다음에 복도로 나설 때(onEnter) 부른다.
+function finalChase(){
+ S.F.last=1;const g='@guest#g_b4:13호실로 돌아가셔야죠.';
+ if(S.m==='lobby')return spawnGuest(['계단에서 젖은 발소리가 내려온다.',g]);
+ const x=Math.min(21,Math.floor((cam()[0]+302)/16));
+ if(Math.abs(x*16+8-S.x)<64)return spawnGuest(['계단 아래에서 젖은 발소리가 올라온다.',g]);
+ spawnGuest(['계단 아래에서 젖은 발소리가 올라온다.',g],[x,3],null,.9);
+}
+// 근거를 플레이어가 아직 못 받은 카드는 쓰지 않는다. bell3 은 둘째 밤 코하쿠의 말(k_n2e), shadow 는 둘째 낮 코하쿠의 말(k_d2f),
+// clash 는 윤슬의 공책('잉크가 다르다')을 읽은 뒤, 그리고 복도 문이 있는 방에서 나왔을 때만.
+const HALLROOMS=['r11','r12','r14','bath','r13'];
+function ready(t,prev){
+ const h=S.P.heard||[];
+ if(t==='bell3')return h.includes('k_n2e');
+ if(t==='shadow')return h.includes('k_d2f');
+ if(t==='clash')return !!S.P.nb&&HALLROOMS.includes(prev);
+ return true;
+}
+// 복도에 들어설 때 이상 현상 하나를 정한다. prev 는 방금 나온 곳.
+// 첫째 밤은 코하쿠에게 규칙 이야기를 듣기 전까지 판정하지 않는다.
+// 아직 쓸 수 없는 카드는 뒤에 있는 쓸 수 있는 카드와 자리를 바꿔 미룬다(근거를 받은 뒤에 나오게). 열두 장 안에 없으면 비슷한 것으로 바꾼다.
+// 13호 열쇠가 있으면 없던 13호 문(door13)은 나오지 않는다(둘째 밤의 할 일이 그 문을 여는 것이라). 셋째 밤의 ajar 는 열쇠가 없으면 door13 으로.
+// 시계가 그 밤 목표에 닿은 뒤로는, 남은 일이 잠자리(12호실)뿐이거나 셋째 밤 5시 10분 뒤(마지막 추격과 프런트)면 복도는 조용하다(calmHall).
+// 남은 이야기(둘째 밤 금고, 13호실, 1층 발소리)가 있는 동안은 이상 현상이 계속 나오고, 피하면 '그래도 규칙은 지켰다'고 알린다.
+const calmHall=()=>S.clock>=quota()&&(S.night===3||goalRoom()==='r12');
+function rollHall(prev){
+ S.an=null;if(S.day||S.night<1||S.en.on||(S.night===1&&!S.F.k11)||calmHall())return;
+ const i=S.pass++;let t=deal(i);
+ if(!ready(t,prev)){
+  const p=i?S.deck[i-1]:null;let j=i+1;
+  for(;j<i+12;j++){const u=deal(j);if(u!==t&&u!==p&&ready(u,prev))break}
+  if(j<i+12){S.deck[i]=S.deck[j];S.deck[j]=t;t=S.deck[i]}
+  else t={bell3:'stairs13',shadow:'',clash:'clock'}[t];
+ }
+ if(t==='door13'&&S.P.key13)t='';
+ else if(t==='ajar'&&!S.P.key13)t='door13';
+ const a={t:t||'none',from:prev};
+ if(t==='twin'||t==='steps'){a.to=S.night===1&&i===0?'r11':aim(t,i);if(!a.to)a.t='none'}
+ if(t==='clash')a.to=prev;
+ if(t==='call'){
+  const n3=S.night===3;
+  return say(['계단 쪽 어둠에서 누가 부른다. 코하쿠의 목소리다.','@voice#k_call:손님—. 거기 계세요? 대답해 주세요.'].concat(n3?['@me:(이름을 불러도 대답하지 마라. …잉크가 다른 쪽 문장이다.)']:[],
+   [{t:'목소리가 대답을 기다린다.',opts:['대답한다','입을 다문다'],def:1,cb:k=>{
+    if(n3)return Q.unshift(...(k?['숨을 참았다. 목소리는 같은 말을 한 번 더 하다가, 중간에서 끊겼다.',()=>toast('시계는 그대로다',2.4)]
+     :['@me:…네. 여기 있어요.','작게 대답했다. 목소리가 뚝 멎었다. 아무것도 다가오지 않는다.','@me:(뒷문장은 누가 나중에 끼워 넣은 거였어.)',()=>tickClock(1,'끼워 넣은 줄을 깼다')]));
+    if(k)return Q.unshift('숨을 참았다. 복도에서는 소리를 내지 않는다. 규칙 2의 앞 문장.','목소리는 같은 말을 한 번 더 하다가, 중간에서 끊겼다.',()=>tickClock(1,'부르는 소리에 대답하지 않았다'));
+    Q.length=0;say(['@me:네, 여기—','대답하는 순간, 목소리가 웃음으로 바뀌었다.'],()=>violate())}}]));
+ }
+ S.an=a;tickT=0;
+}
+// 복도를 나갈 때 판정한다. 결과는 다음 방에 들어선 뒤(onEnter)에 적용한다.
+// 기준은 나온 방(a.from)으로 되돌아가는지. 되돌아가면 시계는 그대로, 규칙대로 앞으로 나아가야 시계가 간다.
+function judge(d){
+ const a=S.an;if(!a)return;S.an=null;
+ const back=d.to===a.from;let r=0;
+ if(a.t==='none'||a.t==='plant'||a.t==='door13'||a.t==='stepsby')r=back?0:1;
+ else if(a.t==='twin'||a.t==='steps')r=d.to===a.to?-1:back?0:1;
+ else if(a.t==='stairs13'||a.t==='bell3')r=d.to==='lobby'?-1:back?0:1;
+ else if(a.t==='ajar')r=d.to==='r13'?-1:back?0:1;
+ // 가는 시계와 발자국: 시계 규칙(끼워 넣은 잉크)은 나온 방으로 돌아가라 하고, 규칙 6은 발자국이 끊긴 그 방에 들어가지 말라 한다. 진짜 규칙이 이긴다.
+ else if(a.t==='clash')r=d.to===a.to?-1:1;
+ // 그림자 둘: 열셋 셀 동안 움직이지 않아 둘째 그림자가 떨어져 나간 뒤에야 앞으로 갈 수 있다. 붙은 채 문을 열면 위반.
+ else if(a.t==='shadow')r=back?0:a.done?1:-1;
+ else if(a.t==='clock')r=S.night<3?(back?1:-1):(back?-2:2);
+ S.jr=r;S.ja={t:a.t,back};
+}
+// 알림에 붙는 까닭. 맞혔을 때와 놓쳤을 때.
+const WHY={none:'복도는 평소와 같았다',plant:'복도는 평소와 같았다',twin:'13이 된 문을 지나쳤다',steps:'발자국이 끊긴 방을 피했다',door13:'없던 13호 문을 지나쳤다',stairs13:'열세 단 계단을 피했다',clock:'가는 시계를 보고 돌아왔다',
+ stepsby:'발자국은 어느 문 앞에서도 끊기지 않았다',bell3:'종이 세 번 울린 아래층으로 내려가지 않았다',ajar:'열린 13호 문을 들여다보지 않고 지나쳤다',clash:'발자국이 끊긴 방으로는 돌아가지 않았다',shadow:'그림자가 떨어질 때까지 움직이지 않았다'};
+const MISS={twin:'들어서며 돌아보니, 그 문의 문패는 13이었다.',steps:'그 문 앞에서 젖은 발자국이 끊겨 있었다.',stairs13:'내려온 계단은 열세 단이었다.',clock:'복도 시계가 가고 있었다. 째깍, 째깍.',
+ bell3:'아래층의 종은 세 번 울렸다. 세 번째는 다른 게 대답한다.',ajar:'13호 문은 한 뼘 열려 있었다. 손잡이도 문틈도 건드리지 말았어야 했다.',clash:'그 방 앞에서 젖은 발자국이 끊겨 있었다. 시계 규칙은 잉크가 달랐다.',shadow:'떨어지지 않은 그림자 하나가 문 안까지 따라 들어왔다.'};
+// 시계가 가는 복도(가는 시계, 가는 시계와 발자국)
+const runs=a=>!!a&&(a.t==='clock'||a.t==='clash');
+// 그림자 둘이 떨어져 나가기까지 가만히 서 있어야 하는 시간(열셋을 0.4초씩)
+const SHADOW_T=5.2;
+const whyOf=j=>j.t==='clock'&&S.night===3?'시계가 가게 두었다':WHY[j.t];
+// 규칙을 어겼을 때의 대가는 한곳에서 치른다. 시계가 13분 되돌아가고(그 밤 시작과 할당량 아래로는 안 감), 손님이 나온다.
+function violate(miss,lines,at){
+ if(S.night&&!S.day&&S.clock>(S.night-1)*3&&S.clock<quota())tickClock(-1);
+ spawnGuest(lines,at,miss);
+}
+// 숨을 데(옷장, 칸막이)가 있는 지도인지. 13호실 옷장은 노란 우산을 집은 뒤에야 열린다.
+const canHide=mk=>MAPS[mk].rows.some(r=>/[WL]/.test(r))||(mk==='r13'&&!!S.P.umb);
+// 손님은 그 방으로 들어오는 가장 먼 문에서 나온다. 1.4초 뒤에 나타나는데, 그 직전에 문손잡이 소리가 먼저 나고(updEnemy),
+// 문 칸에 모습이 보인 채 잠깐 멈췄다가 쫓는다. at 을 주면 그 칸에 처음부터 보이게 서서 idle 초 동안 멈춘다.
+// 숨을 데가 없는 방(우산을 집기 전의 13호실)에서는 문 밖 복도 계단 쪽에 서서 기다린다. 방에 갇혀 반드시 잡히는 일이 없게.
+function spawnGuest(lines,at,miss,idle=.9){
+ let m=S.m,sp=at;
+ if(!sp){if(m!=='hall'&&!canHide(m)){m='hall';sp=[21,3]}
+  else sp=DOORS.filter(d=>d.to===m).map(d=>[d.tx,d.ty]).sort((a,b)=>Math.hypot(b[0]*16+8-S.x,b[1]*16+12-S.y)-Math.hypot(a[0]*16+8-S.x,a[1]*16+12-S.y))[0]}
+ const x=sp[0]*16+8,y=sp[1]*16+12;
+ S.en={on:true,m,x,y,mode:'chase',path:[],rt:0,idle:at?idle:0,reloc:22,st:0,goal:null,follow:at||m!==S.m?null:{m,x,y,t:1.4},wait:0,vt:5,ht:8};
+ S.tw=null;S.an=null;S.hc=0;sfx.sting();sfx.gasp();shake=.4;
+ const first=!S.P.met;S.P.met=1;
+ // 처음 나올 때도 손님 대사는 두 줄. 규칙 3은 대사가 끝난 뒤 알림으로 띄운다.
+ say([miss,...(lines||(first?['규칙을 어겼다. 어디선가 문이 열리고, 젖은 발소리가 다가온다.','@guest#g_1:손님… 체크아웃 하셔야죠.']:['규칙을 어겼다. 젖은 발소리가 다가온다.']))].filter(Boolean),()=>toast('규칙 3. 옷장에 숨어 열셋까지 센다',4));
+}
+function guestGone(){S.en={on:false};S.hc=0;S.hold=0;sfx.farDoor();hum(.03);hb('발소리가 멀어졌다. 조사 키로 나간다');toast('발소리가 멀어졌다');if(S.F.call)S.F.fled=1;setCP()}
+// 숨는 줄. 손님 말 자막(BK)이 떠 있는 동안은 끝에 붙인다.
+let HBB='';
+function hb(t){HBB=t||(S.en.on?'숨을 죽이고 열셋까지 센다':'문틈으로 숨을 죽이고 있다. 조사 키로 나간다');$('hidebar').textContent=HBB+(BKT>0&&BK?'  '+BK:'')}
+
+// 지금 이 지도에 서 있는 사람들. 상태에서 그때그때 계산한다.
+// 둘째 낮에 휴대폰을 돌려받고 올라오면 순경이 복도 12호실 문 앞(7,3)에 먼저 와 서 있다(F.fol 1). 쫓지 않고, 12호실에 들어가면 사라진다(F.fol 2).
+// 둘째 밤 할당량과 13호실 뒤 1층에 내려가면 우비 입은 마을 사람들이 말없이 서 있고, 코하쿠 자리에 여주인이 있다(F.rc 1). 1층을 떠나면 사라진다(F.rc 2).
+const RC=[[3,5],[5,6],[7,5],[9,5],[11,6],[12,4]];
+function npcs(){
+ const a=[];if(!S)return a;
+ if(S.m==='hall'){if(S.day===2&&S.F.fol===1)a.push({id:'cop',x:7,y:3});return a}
+ if(S.m!=='lobby')return a;
+ if(S.day){a.push({id:'tome',x:8,y:4},{id:'gran',x:12,y:4});if(!(S.day===2&&S.F.fol===1))a.push({id:'cop',x:6,y:6});if(S.day===2)a.push({id:'kohaku',x:1,y:2})}
+ else if(S.night===2&&S.F.rc===1&&!S.en.on){a.push({id:'tome',x:4,y:2});RC.forEach(([x,y],i)=>a.push({id:'rc',x,y,v:i}))}
+ else if(S.night>=1&&!S.en.on){
+  if(S.tw)a.push({id:'c0',x:3,y:2,down:!(S.tw.up&&S.tw.real===0)},{id:'c1',x:4,y:2,down:!(S.tw.up&&S.tw.real===1)});
+  else if(S.night>1||!S.F.gone)a.push({id:'kohaku',x:4,y:2});
+  if(S.night===3&&S.clock>=9&&S.P.ans)a.push({id:'sis',x:9,y:5});
+ }
+ return a;
+}
+// 도입은 두 길이다. 짧은 길(기본)은 대사 다섯 줄 뒤에 바로 종이 나오고, 거기서 뺀 체크인(막차, 빈 방, 숙박부, 이름, 알아듣지 못한 뒷말)은
+// 종 장면 뒤에 이어서 읽는다. 긴 길(full)은 정류장부터 순서대로 읽는다. 두 길 모두 끝은 첫째 밤이고, 남는 기록(S)은 같다.
+function prologue(full){
+ fade=1;vn(1);face('dark');
+ const bellAsk=t=>({t,opts:['친다','그만둔다'],cb:i=>{stat('first_choice');if(i)return;Q.unshift(sfx.bell,fc('surprised'),pre('bell-stop'),'@kohaku#bell1:앗, 깜짝이야! 바로 앞에 있잖아요.',
+  {t:'한 번 더 쳐 볼까?',opts:['친다','그만둔다'],cb:j=>{if(j)return;Q.unshift(sfx.bell,fc('smile'),cg('bell-smile'),'@kohaku#bell2:네, 네! 듣고 있어요, 손님.',cg('bell-stop'),'세 번째로 손을 뻗자, 직원이 종 위에 손을 얹었다.',fc('eerie'),'@kohaku#k_p6:두 번까지만요. 세 번째는… 다른 게 대답해요.',hear('k_p6'),cg(''),fc('smile'))}})}});
+ const room=['@me:…막차가 끊겼어요. 빈 방 있어요?',
+  fc('smile'),'@kohaku#k_p3:빈 방이요? 딱 하나 남았어요. 13호… 아, 12호실이요.','@kohaku#k_p4:숙박부에 적을게요. 성함이 어떻게 되세요?','@me:{n}.',
+  fc('eerie'),'@kohaku#k_p5:…네. 적었어요.','뒷말은 일본어가 빨라서 알아듣지 못했다.',fc('smile')];
+ const night=['@kohaku#k_p7:안녕히 주무세요, 손님. 밤에는 방에서 나오지 않으시는 게 좋아요.',hear('k_p7'),'이름표에는 코하쿠, 라고 적혀 있었다.'];
+ say(full?['카사누이. 버스는 하루에 두 번 선다고 했다.','비가 그치지 않는다. 정류장에서 료칸 시구레소까지 우산 없이 걸었다.',cg('photo-yoon'),'@me:윤슬이 마지막으로 보낸 사진. 노란 우산, 그리고 13이라 적힌 문.',cg(''),
+  fc('smile'),pre('bell-smile'),'@kohaku#greet:어서 오세요. 늦은 시간에 오셨네요, 손님.','@me:사람을 찾고 있어요. 작년 이맘때 여기 묵었을 거예요.',cg('photo-yoon'),'사진을 내밀었다. 직원은 사진을 보지 않고 내 얼굴을 본다.',cg(''),'@kohaku#k_p1:그런 손님은 묵은 적 없어요.','@me:이 문 앞에서 찍었어요. 13호실.',
+  fc('smug'),'@kohaku#k_p2:저희는 12호실까지밖에 없는걸요.',...room,'카운터에 놋쇠 종이 하나 놓여 있다.',bellAsk('종을 쳐 볼까?'),...night]
+ :[cg('photo-yoon'),'@me:동생 윤슬이 사라졌어. 마지막 사진엔 노란 우산, 13이라 적힌 문.',cg(''),
+  fc('smile'),pre('bell-smile'),'@kohaku#greet:어서 오세요. 늦은 시간에 오셨네요, 손님.',cg('photo-yoon'),'@me:작년 이맘때 묵은 동생을 찾아요. 이 사진, 13호실 앞이에요.',cg(''),'@kohaku#k_p1:그런 손님은 묵은 적 없어요.',
+  fc('smug'),'@kohaku#k_p2:저희는 12호실까지밖에 없는걸요.',bellAsk('카운터에 놋쇠 종이 있다. 종을 쳐 볼까?'),
+  '비에 젖은 옷에서 물이 떨어진다. 정류장에서 여기까지 우산 없이 걸었다. 카사누이의 버스는 하루에 두 번뿐이다.',...room,...night],()=>{vn(0);startNight(1)});
+}
+// 장 표시. 밤과 낮이 바뀔 때 검은 화면에 '둘째 밤'과 그때의 복도 시계(점 글자, 13 은 빨강)를 CHAP_T 초 띄운다.
+// 대사 줄 사이에 함수로 끼워 넣는다. 그 자리에서 대사 차례가 멈췄다가, 시간이 다 되거나 조사 키(탭)로 넘기면 남은 줄을 이어서 읽는다.
+// 낮에는 시계가 멈춰 있으므로 흐리게. 시간은 게임 시간(update)으로만 흐른다.
+const CHAP_T=1.9,CHLOG=[];let CHP=null;
+const chap=(label,day)=>()=>{const c=clockStr(),el=$('chap');CHP={t:0};mode='chap';msgEl.hidden=true;
+ $('chapT').textContent=label;dots($('chapC'),c,true);$('chapC').setAttribute('aria-label',(day?'멈춘 시계 ':'복도 시계 ')+clockKo());
+ el.dataset.day=day?'1':'';el.style.opacity=0;el.hidden=false;CHLOG.push(label+' '+c)};
+function endChap(){if(mode!=='chap')return;CHP=null;$('chap').hidden=true;mode='msg';next()}
+function updChap(dt){const c=CHP;c.t+=dt;$('chap').style.opacity=clamp(Math.min(c.t/.25,(CHAP_T-c.t)/.3),0,1).toFixed(2);if(c.t>=CHAP_T||(aHeld&&c.t>.5))endChap()}
+function startNight(n){
+ if(n===1)stat('night1');S.night=n;S.day=0;S.F={};S.pass=0;S.deck=newDeck(n);S.an=null;S.tw=null;S.jr=0;S.ja=null;S.en={on:false};S.hidden=null;S.hc=0;place('r12',2,4,2);setClock();$('hidebar').hidden=true;setCP();chapter('n'+n);fade=1;if(n===1)lastGoal=goal();
+ say([chap(ORD[n]+' 밤')].concat(n===1?['…빗소리에 눈을 떴다.','12호실. 손목시계는 3시 13분에서 멈춰 있다.','전기가 나갔는지 사방이 캄캄하다.','@me:윤슬이 찍은 그 문. 밤이 아니면 찾을 수 없을 것 같아.','책상 위에 뭔가 놓여 있다.']
+  :n===2?['눈을 뜨니 다시 밤이다.',`손목시계는 ${clockKo()}. 어젯밤 복도 시계가 멈춘 그 시각이다.`,'@me:야간 직원은 없다고 했지. 그럼 가서 직접 물어보자.']
+  :['눈을 뜨니 밤이다. 창밖에서 북소리가 난다. 우산 보내기.','@me:열사흘째 밤. 첫 버스는 5시 10분.'].concat(S.P.umb?['규칙표 맨 아래, 번져 있던 줄이 밤새 말라 읽을 수 있게 되었다.']:[],['문을 열기 전부터, 복도가 평소와 다르다는 것을 알 수 있다.'])),()=>{mode='fade';fdir=-1});
+}
+// 밤 → 낮. 잠드는 줄과 깨는 줄 사이에 장 표시('첫째 낮', 멈춘 복도 시계)
+function dayBreak(){
+ const n=S.night;fade=1;
+ say(n===1?['누웠다. 빗소리가 멀어진다.',chap(ORD[n]+' 낮',1),'눈을 뜨니 창이 희다. 아침이다. 비는 그대로다.']
+  :['누웠다. 잠들기 직전, 창밖 마당에 우산이 여럿 서 있는 것을 보았다. 전부 이쪽을 올려다본다.',chap(ORD[n]+' 낮',1),'아침이다. 멀리서 북을 고르는 소리가 난다.'],
+  ()=>{S.day=n;S.F={};S.an=null;S.tw=null;S.en={on:false};place('r12',2,4,2);setCP();chapter('d'+n);mode='fade';fdir=-1});
+}
+function nightFall(){const n=S.day+1;fade=1;say(['누웠다. 낮인데도 금방 잠이 든다.'],()=>startNight(n))}
+function sleep(){
+ const F=S.F;
+ if(S.day){
+  if(S.day===1?(F.tome&&F.cop):(F.tome&&F.kd))return ask('밤까지 눈을 붙일까?',['눕는다','아직'],i=>{if(!i)nightFall()});
+  return say(['아직 낮이다. 1층에 내려가 봐야 한다.']);
+ }
+ if(S.en.on)return say(['지금 누우면 안 된다.']);
+ if(S.night===3)return say(['@me:오늘 밤은 자면 안 돼. 첫 버스까지.']);
+ if(!(S.night===1?F.fled:F.r13))return say([sfx.cloth,'이불이 축축하다. 아직 잠들 수 없다.']);
+ if(S.clock<quota())return say([`@me:잠이 오지 않아. 복도 시계는 아직 ${clockKo()}.`,'시계가 가야 아침이 온다.']);
+ if(S.night===2&&!F.rc)return say(['아래층에서 젖은 발소리가 여럿 오간다. 사람 목소리는 하나도 없다.','@me:…이대로는 못 자. 내려가 봐야겠어.']);
+ ask('이불에 누울까?',['눕는다','아직'],i=>{if(i)return;if(S.night===1&&!S.P.hw)return handwriting();dayBreak()});
+}
+// 첫째 밤 끝. 누우려다 규칙표의 한글 손글씨를 다시 본다. 동생 글씨라는 것은 아직 짐작뿐(둘째 밤 14호실 공책에서 확인한다).
+// 프롤로그의 '우산 없이 걸었다'가 여기서 동생의 잔소리로 이어진다.
+function handwriting(){
+ S.P.hw=1;say([sfx.flip,'누우려다 규칙표를 다시 펼쳤다. 손전등 빛에 한글 손글씨가 번진다.','받침 ㄹ을 길게 끌다 마는 버릇. 물음표를 작게 쓰는 버릇.','@me:…냉장고에 붙어 있던 쪽지랑 같은 글씨야. "비 온대. 우산 챙겨."',cg('photo-yoon'),'@me:설마. 윤슬?'],dayBreak);
+}
+
+/* ---------- 사람들 ---------- */
+// 소지품 창의 '코하쿠가 한 말'. 대사(자막) 그대로 옮기고, 그때 얼굴은 말로만 짧게 적는다(웃는다/웃지 않는다는 꼬리표는 달지 않는다).
+const HEARD={
+ k_p6:['두 번까지만요. 세 번째는… 다른 게 대답해요.','종 위에 손을 얹고, 표정 없는 얼굴로'],
+ k_p7:['밤에는 방에서 나오지 않으시는 게 좋아요.','눈꼬리를 접으며'],
+ k_n1c:['손님, 복도에서 누가 이름을 불러도 대답하지 마세요.','상냥한 얼굴로'],
+ k_n1d:['…계단이 열세 단이면, 내려오지 마세요.','잠깐, 낯선 얼굴로'],
+ k_n1e:['종은 두 번까지만이에요, 손님.','금세 다시 상냥한 얼굴로'],
+ k_n2b:['시계 소리가 나면 방으로 돌아가세요. 규칙이니까요.','입꼬리를 올리고'],
+ k_n2c:['…14호실 금고. 작년 손님이 두고 간 게 있어요. 번호는, 그 손님이 들어온 시각.','목소리를 낮추고, 굳은 얼굴로'],
+ k_n2e:['…아래에서 종이 세 번 울리면, 내려오지 마세요.','같은 얼굴로, 카운터 아래를 내려다보며'],
+ k_d2b:['제가 쓴 이름은, 제가 못 지워요. 본인만 찢을 수 있어요.','낮에, 처음 보는 얼굴로'],
+ k_d2c:['오늘 밤엔, 뭘 보셔도 종을 세 번 치지 마세요.','같은 얼굴로'],
+ k_d2f:['그림자가 둘이면, 열셋 셀 동안 움직이지 마세요.','같은 얼굴로, 내 발밑을 보며'],
+ k_d2d:['시계가 가면… 가게 두세요.','같은 얼굴로, 잠깐 머뭇거리다'],
+ k_n3b:['5시 10분. 첫 버스 시각이에요. 시계를 거기까지 밀어요.','굳은 얼굴로']
+};
+const hear=id=>()=>{const h=S.P.heard||(S.P.heard=[]);if(HEARD[id]&&!h.includes(id))h.push(id)};
+function talkN1(){
+ const F=S.F;if(F.k11)return say([()=>vn(1),fc('smile'),cg('bell-smile'),'@kohaku#k_n1e:종은 두 번까지만이에요, 손님.'],()=>vn(0));
+ say([()=>vn(1),fc('smile'),'@me:저기, 불이 다 나갔는데요.','@kohaku#k_n1a:정전이에요. 퓨즈가 나갔나 봐요.','@kohaku#k_n1b:11호실 서랍에 여분이 있어요. 열쇠, 드릴게요.',()=>{sfx.key();give('11호 열쇠');F.k11=1},'[11호 열쇠]를 얻었다.',
+  '@me:전화 좀 쓸 수 있을까요? 휴대폰이 안 터져서.','@kohaku#k_n1c:전기가 들어와야 걸려요. 그리고 손님, 복도에서 누가 이름을 불러도 대답하지 마세요.',hear('k_n1c'),
+  fc('eerie'),'@kohaku#k_n1d:…계단이 열세 단이면, 내려오지 마세요.',hear('k_n1d'),fc('smile'),cg('bell-smile'),'@kohaku#k_n1e:종은 두 번까지만이에요, 손님.',hear('k_n1e'),cg(''),'@me:(방금, 잠깐 표정이 달랐다.)'],()=>{vn(0);setCP();cgAhead()});
+}
+function talkN2(){
+ const F=S.F;if(F.hint)return say([()=>vn(1),fc('smile'),'@kohaku#k_n2b:시계 소리가 나면 방으로 돌아가세요. 규칙이니까요.'],()=>vn(0));
+ say([()=>vn(1),fc('smile'),'@me:여주인은 야간 직원을 안 쓴다던데요.',fc('smug'),'@kohaku#k_n2a:우리 할머니는 그렇게 말하죠.','@me:작년 손님 얘기를 해 줘요. 노란 우산을 든 사람.',
+  fc('smile'),'@kohaku#k_n2b:시계 소리가 나면 방으로 돌아가세요. 규칙이니까요.',hear('k_n2b'),'@me:…그건 대답이 아니잖아요.',
+  fc('eerie'),'@kohaku#k_n2c:…14호실 금고. 작년 손님이 두고 간 게 있어요.','@kohaku#k_n2d:번호는, 그 손님이 들어온 시각.',hear('k_n2c'),'@kohaku#k_n2e:…아래에서 종이 세 번 울리면, 내려오지 마세요.',hear('k_n2e'),fc('smile'),'코하쿠는 아무 말도 하지 않은 사람처럼 다시 웃었다.'],()=>{F.hint=1;vn(0);setCP()});
+}
+function talkN3(){
+ const F=S.F;
+ if(S.clock>=9){
+  if(F.fin)return say([()=>vn(1),fc('eerie'),'코하쿠는 숙박부에서 한 걸음 떨어져 서 있다. 정문 쪽을 본다.'],()=>vn(0));
+  return say([()=>vn(1),fc('eerie'),'@kohaku#k_n3c:숙박부는 여기 둘게요.','코하쿠가 숙박부를 카운터 왼쪽에 펼쳐 놓고, 한 걸음 물러섰다.','@me:(본인만 찢을 수 있다고 했지.)'],()=>{F.fin=1;vn(0);setCP();if(!S.en.on)chapter('f3');armBells()});
+ }
+ say([()=>vn(1),fc('eerie'),'@kohaku#k_n3b:5시 10분. 첫 버스 시각이에요. 시계를 거기까지 밀어요.',hear('k_n3b')],()=>vn(0));
+}
+function talkDay2(){
+ const F=S.F;if(F.kd)return say([()=>vn(1,1),fc('eerie'),'@kohaku#k_d2e:…저도, 우산이 없거든요.'],()=>vn(0));
+ say([()=>vn(1,1),fc('eerie'),'@me:…낮에도 있네요. 여주인은 당신 같은 사람이 없다던데.','코하쿠는 웃지 않는다. 처음 보는 얼굴이다.','@kohaku#k_d2a:제가 쓴 이름은, 제가 못 지워요.','@kohaku#k_d2b:본인만 찢을 수 있어요.',hear('k_d2b'),'@me:숙박부에 적힌 내 이름 말이에요?',
+  '@kohaku#k_d2c:그리고 오늘 밤엔, 뭘 보셔도 종을 세 번 치지 마세요.',hear('k_d2c'),'@kohaku#k_d2f:그림자가 둘이면, 열셋 셀 동안 움직이지 마세요.',hear('k_d2f'),'@kohaku#k_d2d:시계가 가면… 가게 두세요.',hear('k_d2d'),'@me:규칙표에는 돌아가라고 적혀 있던데요. …왜 도와주는 거예요?','@kohaku#k_d2e:…저도, 우산이 없거든요.'],()=>{F.kd=1;vn(0)});
+}
+// 프런트에 둘이 서 있을 때. i 는 말을 건 쪽.
+function clerk(i){
+ const tw=S.tw;if(!tw)return;S.tw=null;
+ if(i===tw.real)return say([()=>vn(1),fc('eerie'),'@kohaku#k_n3a:…고개 든 쪽이 저예요.','옆에 서 있던 것은 처음부터 없었던 것처럼 사라졌다.'],()=>{vn(0);tickClock(1,'고개 든 쪽에 말을 걸었다')});
+ say([()=>vn(1),fc('smile'),S.P.meals?'@kohaku#k_f1:어서 오세요, 손님. 종을 세 번 쳐 주세요.':'@kohaku#k_f1:어서 오세요, 손님. 종을… 쳐 주세요.','웃는 입이 움직이지 않는다. 목소리는 카운터 아래에서 났다.',()=>vn(0)],()=>violate('고개를 들지 않는 쪽은 직원이 아니었다. 규칙 7.'));
+}
+// 정문으로 나갈 때와 같은 갈래.
+const exitKind=()=>{const P=S.P;return !P.ans?'bus':!P.torn?'umbrella':P.gave?'rain':'bus'};
+// 셋째 밤 마무리의 종. 진행에 묶여 저절로 울린다. 숙박부를 받으면(F.fin) 12초 뒤 첫 종, 숙박부를 찢으면 둘째 종,
+// 그 뒤로 45초 넘게 머물면 셋째 종이 울리고 정문과 같은 갈래로 끝난다(잡히지 않는다). 타이머는 놀이 화면에서만 줄어든다.
+// 기록에는 F.bellN(울린 횟수)만 남기고, 다시 할 때 armBells 로 남은 타이머를 다시 건다.
+// 타이머는 건 그 밤의 S.F 에만 듣는다(밤이 바뀌거나 기록에서 되살아나면 옛 타이머는 그냥 지나간다).
+function bellAfter(t,k){const F=S.F;after(t,()=>{if(S.F===F)autoBell(k)})}
+function armBells(){
+ const F=S.F;if(S.night!==3||S.day||!F.fin)return;const n=F.bellN||0;
+ if(n<1)bellAfter(12,1);else if(n<2&&S.P.torn)bellAfter(12,2);else if(n===2)bellAfter(45,3);
+}
+function autoBell(k){
+ const F=S.F;if(S.night!==3||S.day||!F.fin||(F.bellN||0)!==k-1)return;
+ if(S.en.on)return bellAfter(4,k);
+ F.bellN=k;sfx.bell(S.m==='lobby'?1:.45);
+ if(k===1){toast('프런트의 종이 혼자 울렸다. 한 번.',3);return say([S.P.ans?'@me:(종이 울리기 전에, 라고 했어.)':'@me:(아무도 치지 않았는데.)'],()=>{setCP();armBells()})}
+ if(k===2){toast('종이 또 울렸다. 두 번.',3);return say(['@me:(세 번째가 울리기 전에 나가야 해.)'],()=>{setCP();armBells()})}
+ say(['프런트의 종이 세 번째로 울렸다.','정문 빗장이 저절로 벗겨지는 소리. 차가운 바람이 등을 떠민다.'],()=>ending(exitKind()));
+}
+function bell(){
+ const F=S.F;sfx.bell();
+ if(S.day)return say(['종을 울렸다. 낮에는 아무도 돌아보지 않는다.']);
+ F.bell=(F.bell||0)+1;
+ if(F.bell>=3)return S.night===3?say(['세 번째 종소리는 나지 않았다.','대신, 바로 등 뒤에서 누가 대답했다.'],caught):say(['세 번째 종소리는 나지 않았다.','대신 계단 위에서 누가 대답했다.'],()=>violate('종은 두 번까지였다. 규칙 5.'));
+ if(S.tw){if(F.bell===1){S.tw.up=1;return say(['띵—.','한쪽이 고개를 들었다. 다른 쪽은 움직이지 않는다.'])}return say(['띵—.','달라진 것은 없다. 종은 두 번까지다.'])}
+ if(npcs().some(n=>n.id==='kohaku'))return say([()=>vn(1),fc(F.bell===1?'surprised':'smile'),F.bell===1?pre('bell-smile'):cg('bell-smile'),F.bell===1?'@kohaku#bell1:앗, 깜짝이야! 바로 앞에 있잖아요.':'@kohaku#bell2:네, 네! 듣고 있어요, 손님.'],()=>vn(0));
+ say(['띵—.',F.bell===2?'아무도 나오지 않는다. 종은 두 번까지다.':'아무도 나오지 않는다.']);
+}
+function ledger(){
+ const P=S.P;
+ if(S.night===3&&S.F.fin&&!S.day){
+  if(P.torn)return say(['열세 번째 줄이 있던 자리. 찢긴 결만 남았다.']);
+  return ask(P.sign?'숙박부 열세 번째 줄에 내 이름이 있다. 코하쿠의 글씨, 그 아래 내 손글씨.':'숙박부 열세 번째 줄에 내 이름이 있다. 코하쿠의 글씨다.',['찢는다','그대로 둔다'],i=>{if(i)return;P.torn=1;sfx.flip();say(['종이가 젖은 것처럼 무겁다. 찢었다.','찢긴 자리 아래에, 지워지다 만 먹 글씨가 한 줄 더 보인다.',()=>{vn(1,0,'map');face('eerie')},'@me:…코하쿠.'],()=>{setCP();const n=S.F.bellN||0;if(n<2)autoBell(n+1)})},-1);
+ }
+ say([sfx.book,'두툼한 숙박부. 세로로 쓴 일본어가 빽빽하다.',sfx.flip,'열두 번째 줄 · 윤슬 · 체크아웃 칸이 비어 있다.','열세 번째 줄 · {n} · ———','{n} 밑으로, 먼저 적혔다가 지워진 글씨가 비친다.',()=>{sfx.bookClose();sfx.gasp()},'@me:윤슬은 묵은 적 없다고 했잖아.'].concat(P.meals?['@me:(체크인 때 흐려진 그 뒷말. "열세 번째 줄에"였구나.)']:[]));
+}
+function tome1(){
+ const F=S.F,P=S.P;if(F.tome)return say(['@tome#t_fest:내일이 열사흘째 밤이네요. 축제예요.']);
+ say(['@tome#t_1:어머, 일찍 일어나셨네요. 아침 드셔야죠.','상 위에 밥과 된장국, 구운 생선. 김이 오른다.',
+  {t:'아침을 먹을까?',opts:['먹는다','사양한다'],def:-1,cb:i=>Q.unshift(...(i?['@me:괜찮아요. 속이 안 좋아서.','@tome#t_4b:…식으면 맛이 없는데.']:[()=>{P.meals++},'따뜻하다. 이상할 만큼 입에 맞는다.','@tome#t_4a:잘 드시네요. 이제 한 식구 같아요.']))},
+  '@me:어젯밤 프런트에 있던 직원분은 어디 계세요?','@tome#t_2:야간 직원이요? 저희는 그런 건 안 둡니다.',()=>Q.unshift(hard('@tome#t_3:밤에는 아무도 없어야 하거든요.','밤에는… 아무도…')),'@me:…그럼 어젯밤 그 사람은.','@tome#t_fest:내일이 열사흘째 밤이네요. 축제예요.'],()=>{F.tome=1});
+}
+function tome2(){
+ const F=S.F,P=S.P;if(F.tome)return say(['@tome#t_6:그러니 오늘은 축제를 보고 가세요. 우산 보내기요.']);
+ say(['@tome#t_5:길은 내일 아침에 뚫린답니다.','@tome#t_6:그러니 오늘은 축제를 보고 가세요. 우산 보내기요.','상이 또 차려져 있다. 어제보다 가짓수가 많다.',
+  {t:'먹을까?',opts:['먹는다','사양한다'],def:-1,cb:i=>Q.unshift(...(i?['@me:정말 괜찮아요.','@tome#t_4b:…식으면 맛이 없는데.']:[()=>{P.meals++},'젓가락이 저절로 움직인다. 여주인의 말이 어제보다 또렷하게 들린다.','@tome#t_7a:그렇죠, 그렇죠. 많이 드세요.']))},
+  '@tome#t_8:숙박부에 직접 서명해 주시겠어요? 가족은 제 손으로 적는 법이라.',
+  {t:'여주인이 붓과 숙박부를 내민다.',opts:['서명한다','사양한다'],def:-1,cb:i=>Q.unshift(...(i?['@me:…체크아웃할 때 할게요.','@tome#t_9b:…밤은 기니까요.']:[()=>{P.sign=1;sfx.flip()},'열세 번째 줄 아래에 {n}, 하고 적었다.','@tome#t_9a:이제 식구네요.']))}],
+  ()=>{F.tome=1;if(P.meals>=2&&P.sign)ending('regular')});
+}
+// 둘째 밤 끝. 새벽, 1층 프런트에 우비 입은 마을 사람들이 말없이 서 있고, 코하쿠 자리에 여주인이 있다.
+// 먼저 지도 그대로 사람들을 보여 주고(그림 없음), 여주인 줄부터 그림을 띄운다. 마지막 물음은 순경(c_3)과 할머니(v_1)가 겹쳐 말한다.
+function rcScene(){
+ for(let i=0;i<6;i++)play(pick(STEPS),{v:.16,r:.6,lp:420,pan:(i%3-1)*.4,d:i*.22});
+ say(['1층 프런트에 사람들이 서 있다. 전부 우비를 입었다.','젖은 우비 끝에서 물이 떨어진다. 아무도 말하지 않는다. 다들 이쪽을 보고 웃는다.'],()=>say(['코하쿠가 서던 자리에 여주인이 서 있다.','@tome#t_fest:내일이 열사흘째 밤이네요. 축제예요.',
+  ()=>{if(VO&&play('v:v_1',{v:.45,d:.2,pan:.3}))VLOG.push('v_1')},'@crowd#c_3:우산은 챙기셨나요?','@me:(대답하지 말자. 올라가서 누워야 해. 아침까지.)'],()=>setCP()));
+}
+// 밤의 여주인(둘째 밤 끝)과 우비 입은 사람들에게 말을 걸 때
+function tomeNight(){say(['@tome#t_fest:내일이 열사흘째 밤이네요. 축제예요.'])}
+function rcTalk(){say(['우비 모자 아래의 얼굴은 웃고 있다. 아무 대답도 없다.','우비 끝에서 떨어진 물이 내 발끝까지 흘러온다.'])}
+function cop(){
+ const F=S.F;
+ // 둘째 낮, 12호실 문 앞까지 따라와 서 있는 순경
+ if(S.m==='hall')return say(['@cop#c_3:우산은 챙기셨나요?','순경은 대답을 기다리지 않는다. 웃는 얼굴 그대로 내 방 문을 보고 있다.']);
+ if(F.cop)return say(['@cop#c_3:우산은 챙기셨나요?']);
+ if(S.day===1)return say(['@me:버스는 언제 와요? 고개 너머로 나가야 해서요.','@cop#c_1:고갯길 뚫리려면 사흘은 걸립니다.','산사태로 길이 끊겼다고 한다. 순경은 말하는 내내 웃고 있다.','@me:전화도 안 터지고요.','@cop#c_2:휴대폰, 충전해 드리죠. 파출소에 충전기가 있어서.','거절할 틈도 없이 휴대폰이 순경의 주머니로 들어갔다.','@cop#c_3:우산은 챙기셨나요?','@me:…네?'],()=>{F.cop=1});
+ say(['@cop#c_4:충전 다 됐습니다.','휴대폰을 돌려받았다. 사진첩이 비어 있다.',cg('photo-me'),'한 장만 남았다. 13이라 적힌 문 앞에 선 사람. 윤슬이 아니라, 나다.',cg(''),'@cop#c_3:우산은 챙기셨나요?'],()=>{F.cop=1});
+}
+// 둘째 낮의 할머니는 같은 인사 뒤에 작년 노란 우산 아가씨 이야기를 하다 끊는다(v_3). 밥을 안 먹었으면 낱말 몇 개만 들린다.
+function gran(){
+ if(S.day===2)return say(['@gran#v_1:우산은 챙기셨나요?',()=>Q.unshift(hard('@gran#v_3:작년 노란 우산 아가씨도요, 열사흘째 밤에 우산을 두고 갔어요. 노란 건 아직, 아무도…','…작년… 노란… 우산…')),'할머니가 입을 다문다. 다들 외면하는 계단 옆을, 할머니만 보고 있다.']);
+ say(['@gran#v_1:우산은 챙기셨나요?',()=>Q.unshift(hard('@gran#v_2:열사흘째엔 비가 그쳐요. 누가 맡아 주면.','…열사흘째… 비가… 맡아…')),'할머니는 대답을 기다리지 않고 창밖의 비를 본다.']);
+}
+// s_4 음성(きてくれたんだ)에는 별명이 없다. 별명은 음성 없는 줄로 먼저 띄우고, 음성 줄은 들리는 말만.
+function sis(){
+ const P=S.P;if(P.gave)return say(['@sis:…{k}.','@sis#s_4:…와 줬구나.']);
+ say(['검은 우산 아래의 얼굴이 보이지 않는다. 우산 끝에서 물이 떨어진다.','@sis#s_1:…우산은, 챙겼어?',
+  {t:'손에 노란 우산이 있다.',opts:['우산을 건넨다','건네지 않는다'],def:-1,cb:i=>Q.unshift(...(i?['우산을 등 뒤로 숨겼다. 그 사람은 아무 말도 하지 않는다.']:[()=>{P.gave=1;take('노란 우산');sfx.cloth()},'노란 우산을 내밀었다. 검은 우산이 바닥에 떨어졌다.','@sis#s_3:…이거, 내 거야.','@sis:…{k}.','@sis#s_4:…와 줬구나.']))}]);
+}
+// 셋째 밤 정문 옆에 서서 기다리는 사람. 우산을 돌려받기 전에는 얼굴이 우산에 가려 있다.
+const gateCut=()=>{vn(1,0,'map');face(castFace('sis'))};
+const NPCACT={kohaku:()=>S.day?talkDay2():S.night===1?talkN1():S.night===2?talkN2():talkN3(),c0:()=>clerk(0),c1:()=>clerk(1),tome:()=>!S.day?tomeNight():S.day===1?tome1():tome2(),cop,gran,sis,rc:rcTalk};
+
+/* ---------- 상호작용 ---------- */
+// 손님이 있을 때는 묻지 않고 바로 숨는다(묻는 창이 쉬는 시간이 되지 않게). 숨는 순간 움직이면 삐걱인다는 것을 한 번 알려 준다.
+function hide(fx,fy,label){
+ const go=()=>{const e=S.en;
+  if(e.on&&e.m===S.m&&!e.follow&&Math.hypot(e.x-S.x,e.y-S.y)<22){caught();return}
+  S.hidden={x:fx,y:fy,px:S.x>>4,py:(S.y-4)>>4};S.hc=0;S.hold=0;sfx.creak(.5,1.1);sfx.cloth();brT=.8;
+  hb(e.on?'움직이면 '+(at(MAPS[S.m],fx,fy)==='L'?'칸막이 문':'옷장')+'이 삐걱인다':null);$('hidebar').hidden=false;
+ };
+ if(S.en.on)return go();
+ ask(label||'안에 숨을까?',['숨는다','그만둔다'],i=>{if(!i)go()});
+}
+// 숨은 채 방향키를 누르면 옷장이 삐걱인다. 손님이 48px 안이면 들킨다. 그보다 멀면 소리 난 쪽으로 다가온다.
+function creakOut(){
+ if(creakT>0)return;creakT=.6;sfx.creak(.6,1);const e=S.en;
+ if(e.m!==S.m||e.follow)return;
+ if(Math.hypot(e.x-S.x,e.y-S.y)<48)return caught();
+ Object.assign(e,{mode:'search',st:4.5,near:0,goal:[S.hidden.px,S.hidden.py],rt:0,path:[]});
+}
+// 1층 우산꽂이(오른쪽 화분 옆). 낮에만 보인다. 첫 낮에는 이름표 달린 검은 우산 열두 개, 둘째 낮에는 이름표가 빈 새 우산이 하나 늘어 열세 개.
+function umbStand(){
+ say(S.day===1?[sfx.cloth,'화분 옆 우산꽂이에 검은 우산이 열두 개. 손잡이마다 이름표가 달렸다.','@me:…손님 우산을 왜 이렇게 많이 맡아 두지.']
+  :[sfx.cloth,'우산꽂이의 검은 우산이 열세 개가 되었다.','새 우산 하나만 이름표가 비어 있다. 손잡이가 아직 마르지 않았다.','@me:…열세 번째.']);
+}
+const ACT={
+ 'r12:D':()=>S.P.light?say([sfx.flip,'책상. 규칙표가 놓여 있던 자리에 네모난 물 자국이 남았다.']):say(['책상 위에 손전등과 종이 한 장이 놓여 있다.',()=>{sfx.click();give('손전등');S.inv.push('심야 숙박 안내');S.P.light=1;ltT=4},'[손전등]과 [심야 숙박 안내]를 얻었다.',sfx.flip,'규칙이 일곱 개. 일본어 옆에 누가 한글로 옮겨 적어 놓았다.','@me:…이 글씨, 어디서 봤는데.','소지품을 열면 언제든 다시 읽을 수 있다.'],()=>openInv()),
+ 'r12:N':()=>say([()=>tone(2200,.05,'sine',.03),S.day===2?'마당에 검은 우산이 줄지어 펼쳐져 있다. 축제 준비라고 했다. 우산 아래에는 아무도 없다.':S.day?'비가 창문을 두드린다. 마당 건너 고갯길에 「통행금지」 팻말이 보인다.':'비가 창문을 두드린다. 바깥은 아무것도 보이지 않는다.']),
+ 'r12:T':()=>say(['식은 보리차. 누가 우려 놓았을까.','@me:…나는 차를 끓인 적이 없는데.']),
+ 'r12:B':()=>sleep(),'r12:b':()=>sleep(),
+ 'hall:K':()=>say(S.day?[`낡은 벽시계. 낮인데도 바늘은 ${clockKo()}에 멈춰 있다.`,'@me:…어젯밤 내가 밀어 둔 자리 그대로야.']:runs(S.an)?['벽시계의 바늘이 움직이고 있다. 째깍, 째깍.','@me:…멈춰 있는 게 정상이라고 했는데.']:[`낡은 벽시계. 바늘이 ${clockKo()}에서 멈춰 있다.`]),
+ 'hall:P':()=>say(S.an&&S.an.t==='plant'?['말라 죽은 고무나무에 새 잎이 돋아 있다. 아까는 분명 없었다.','@me:…규칙표에 화분 이야기는 없어.']:S.an&&S.an.t==='stepsby'?['젖은 발자국이 이 화분 앞까지 와서 멎어 있다.','@me:…문 앞에서 끊긴 건 아니야. 어느 방에도 들어가지 않았어.']:['말라 죽은 고무나무. 흙이 젖어 있다.']),
+ 'lobby:C':x=>{
+  if(x===3)ledger();
+  else if(x===4)say([sfx.drawer,'프런트 서랍. 영수증 뭉치와 붉은 술이 달린 열쇠고리 열두 개. 열쇠는 없다.']);
+  else bell();
+ },
+ 'lobby:H':()=>{
+  if(S.F.ring)say([()=>{sfx.click();S.F.ring=0},'수화기를 들었다.',()=>nz(2,.05,'bandpass',2400),'"……"',()=>{breath(true,.12);breath(false,.1)},'빗소리. 아주 가까이서 숨 쉬는 소리.','@phone#ph_1:13호 손님, 체크아웃 시간입니다.','@phone#ph_2:우산은 챙기셨나요?','@me:저… 저는 12호실인데요.','@phone#ph_3:아니요. 손님은 늘 13호실이세요.',()=>{S.F.call=1;sfx.hangup();setCP();after(.9,()=>{sfx.creak(.6,.55);sfx.farDoor()})},'전화가 끊겼다. 위층 어딘가에서 문이 천천히 열리는 소리가 났다.'],()=>{
+   if(!S.en.on)spawnGuest(['계단에서 젖은 발소리가 내려온다.','@guest#g_1:손님… 체크아웃 하셔야죠.']);
+  });
+  else say([sfx.click,()=>nz(1.5,.05,'bandpass',2400),'신호음이 없다. 수화기 너머에서 빗소리가 난다.','@me:…이 건물에서 나는 빗소리가 아니야.']);
+ },
+ 'lobby:F':()=>{
+  if(S.P.power)say(['두꺼비집. 레버가 올라가 있다.']);
+  else if(has('퓨즈'))say([sfx.click,'빈 칸에 퓨즈를 끼우고 레버를 힘껏 올렸다.',()=>{S.P.power=1;take('퓨즈');sfx.power();powerT=1.4},'형광등이 몇 번 깜빡이더니, 누렇게 켜졌다.','@me:됐다…!'],()=>{S.F.ring=1;ringT=1.6;setCP();after(1.8,()=>{if(S.F.ring)say(['따르르릉—','프런트의 전화가 울린다.'])})});
+  else say([sfx.click,'두꺼비집. 퓨즈 한 칸이 비어 있다.','레버를 올려도 아무 일도 일어나지 않는다.']);
+ },
+ 'lobby:Q':()=>say(S.day?['초대 여주인의 초상화. 시라카와 토메, 메이지 31년.','@me:…지금 여주인이랑 얼굴이 똑같잖아.']:['노부인의 초상화. 어디로 가든 눈이 나를 따라오는 것 같다.']),
+ 'lobby:A':()=>say([()=>sfx.creak(.35,.8),'눅눅한 소파. 방금 누가 앉았다 일어난 듯 따뜻하다.']),
+ 'lobby:P':x=>S.day&&x===14?umbStand():say(['화분의 흙에 우산 끝 자국이 잔뜩 찍혀 있다.']),
+ 'lobby:O':()=>{
+  if(S.day)return say(['유리 너머 고갯길 쪽에 「통행금지」 팻말이 서 있다. 버스는 오지 않는다.']);
+  if(!(S.night===3&&S.clock>=9))return say([sfx.locked,'정문이 잠겨 있다. 유리 너머로 빗줄기만 보인다.']);
+  if(S.P.ans)gateCut();ask('정문 빗장이 풀려 있다. 나갈까?',['나간다','아직'],i=>{if(i)return;sfx.latch();ending(exitKind())},-1);
+ },
+ 'r11:D':()=>S.F.fuse||S.P.power?say([sfx.drawer,'빈 서랍. 바닥에 손톱자국이 있다.']):say([sfx.drawer,'서랍 안에 퓨즈 하나가 굴러다닌다.',()=>{sfx.click();give('퓨즈');S.F.fuse=1},'[퓨즈]를 얻었다.','@me:아래층 두꺼비집에 맞을 것 같아.']),
+ 'r11:M':()=>{
+  // 둘째 밤부터, 14호실 공책('거울 뒤')을 읽었으면 거울 틀 뒤에서 뜯긴 장이 나온다(윤슬의 흔적 둘째).
+  if(S.P.nb&&!S.P.pg)return say([()=>sfx.creak(.3,1.4),'거울 틀 뒤에 접힌 종이가 끼워져 있다. 공책에서 뜯긴 장이다.',()=>{S.P.pg=1;S.F.mir=1;sfx.flip()},'@note:"어릴 때부터 비가 오면 우산은 하나였다. 내 우산 아래 둘이 들어가면 {k} 쪽 어깨만 젖었다."','@note:"그래서 묻는 버릇이 생겼다. 우산은 챙겼어?"','@me:…맨날 잔소리인 줄만 알았는데.','@note:뒷면에 한 줄 더. "못다 한 말은 화장실 거울에."']);
+  if(S.F.mir)say(['거울 속 내 얼굴. 그뿐이다. …그뿐이어야 한다.']);
+  else say(['거울에 손전등 빛이 번진다.',()=>{S.F.mir=1;ghostT=.55;sfx.whoosh();sfx.sting();sfx.gasp();shake=.3},'……','@me:방금… 내 뒤에!','@ghost:뒤돌아보지 마.']);
+ },
+ 'r11:B':()=>say([sfx.cloth,'누군가 자고 간 흔적. 베개에 긴 머리카락이 엉켜 있다.']),'r11:b':()=>say([sfx.cloth,'이불 아래가 불룩하다.',sfx.gasp,'…베개였다.']),
+ 'r14:G':()=>{
+  if(S.P.safe)say(['금고는 비어 있다.']);
+  else if(S.en.on)toast('지금은 금고를 돌릴 틈이 없다',2);
+  else{sfx.beep();openPad(c=>c==='0313'?say([sfx.latch,'딸깍. 금고가 열렸다.',()=>{sfx.key();give('13호 열쇠');S.inv.push('윤슬의 사진');S.P.safe=1;S.P.key13=1},'[13호 열쇠]와 [윤슬의 사진]을 얻었다.',cg('photo-yoon'),'사진 속 윤슬은 노란 우산을 들고, 13이라 적힌 문 앞에 서 있다.',cg(''),pre('umbrella'),'@me:손잡이는 잡지 않을 거야. 열쇠만 꽂으면 돼.'],setCP):say([sfx.err,'삐빅. 열리지 않는다.']))}
+ },
+ 'r14:T':()=>say([()=>{S.P.nb=1},sfx.book,'탁자 위에 젖었다 마른 공책. 윤슬의 글씨다. 규칙표 옆의 한글과 같은 글씨.','@note:"코하쿠는 웃을 때 여관의 말을 한다. 웃지 않을 때만 자기 말을 한다."',sfx.flip,'@note:"규칙 가운데 두 군데는 잉크가 다르다. 누가 나중에 끼워 넣었다."',sfx.flip,'@note:"03시 13분에 들어왔다. 내 이름은 열두 번째 줄."',sfx.flip,'@note:"비만 오면 내가 물었다. {k}, 우산은 챙겼어? 한 번도 챙겨 온 적이 없다."',sfx.flip,'@note:"누가 별명을 부르면 —" 여기서 끊겼다.','뒷장은 뜯겨 나갔다. 뜯긴 자리 옆에 연필로 작게, "거울 뒤."',sfx.bookClose,'@me:(거울 뒤… 틀 달린 거울은 11호실에 있었어. 첫날 밤 퓨즈를 찾던 방.)']),
+ 'r14:N':()=>say(['창틀에 물이 고여 있다. 안쪽에서 맺힌 물이다.']),
+ 'r14:B':()=>say([sfx.cloth,'정돈된 침대. 일 년 동안 아무도 눕지 않은 것 같다.']),'r14:b':()=>say(['침대 밑에 젖은 슬리퍼 한 켤레.',sfx.drip]),
+ 'bath:M':x=>{
+  // 낮에는 김이 없어서 밤의 글씨 대신 손톱 글씨가 보인다(첫 낮). 둘째 낮에는 누가 비누로 문질러 지워 놓았다.
+  // 공책의 '거울 뒤'를 읽고 뜯긴 장을 아직 못 찾았으면, 화장실 거울은 벽에 붙박이라 틀이 있는 11호실 거울을 떠올린다.
+  const pgHint=S.P.nb&&!S.P.pg?['거울은 벽에 붙박이다. 뒤에 무얼 끼울 틈이 없다.','@me:(공책의 거울 뒤는 여기가 아니야. 틀 달린 거울은 11호실이야.)']:[];
+  if(x===2&&S.day)return say((S.day===1?['밝은 데서 보니 김 서린 글씨는 없다. 대신 거울 아래 구석에 손톱으로 긁은 글씨가 있다.','「{k}」','@me:…윤슬이야. 나를 이렇게 부르는 건 윤슬뿐이야.']:['어제 그 구석이 하얗게 흐리다. 누가 비누로 문질러 글씨를 지워 놓았다.','@me:…밤이 아니라 낮에 지운 거야.']).concat(pgHint));
+  // 밤의 손가락 글씨. 11호실 거울 뒤 장을 읽었으면 그 아래 그림까지 보인다(윤슬의 흔적 끝).
+  if(x===2)say((S.P.power?[()=>whisper(1.2,.06),'김 서린 거울에 손가락 글씨가 떠올랐다.','@ghost:"대답해 줘"'].concat(S.P.pg?['글씨 아래, 손가락으로 그린 우산 하나. 우산 아래 작은 사람이 둘.',()=>{S.P.mi=1},'@me:…윤슬이 어릴 때 공책마다 그리던 그림이야.']:[]):['어두워서 거울이 잘 보이지 않는다. 김이 서려 있다.']).concat(pgHint));
+  else say(['내 얼굴. 많이 지쳐 보인다.']);
+ },
+ 'r13:T':()=>say(['찻잔 두 개. 한 잔은 비었고, 한 잔은 아직 따뜻하다.']),
+ 'r13:U':(x,y)=>{
+  if(x!==1||y!==2||S.P.umb)return say([sfx.drip,'젖은 우산이 빽빽하다. 전부 검은색이다.']);
+  say([sfx.drip,cg('umbrella'),'검은 우산들 사이에 노란 우산이 하나.','손잡이에 한글로 「윤슬」.',()=>{give('노란 우산');S.P.umb=1},'[노란 우산]을 얻었다.',cg(''),()=>{sfx.knock();knockT=1},'옷장 안에서 똑, 똑, 똑.','@guest:…{k}.','@guest#g_nick:…저기. 이쪽 봐.','@me:(그 별명을 아는 사람은 가족뿐이다.)',
+   {t:'옷장 안에서 대답을 기다린다.',opts:['대답한다','입을 다문다'],def:-1,cb:i=>{S.F.r13=1;
+    if(i){Q.length=0;say(['입을 막았다. 누가 이름을 불러도 대답하지 않는다.','옷장 문이 안쪽에서 천천히 열린다.'],()=>spawnGuest(['검은 우산이 옷장에서 나온다.','@guest#g_b4:13호실로 돌아가셔야죠.','@me:여긴 숨을 데가 없어. 다른 방으로!'],[8,3],null,1))}
+    else{S.P.ans=1;Q.unshift('@me:…윤슬? 윤슬이야?','두드리는 소리가 멎었다.','@sis#s_1:…우산은, 챙겼어?','@sis#s_2:내일 밤에. 종이 울리기 전에.','옷장을 열었다. 아무도 없다. 바닥만 젖어 있다.',()=>setCP())}}}]);
+ },
+ 'r13:Q':()=>say(['노란 우비를 입은 사람의 그림. 얼굴이 지워져 있다.',`그림 아래에 날짜가 ${12+DEATHS}개 적혀 있다.`].concat(DEATHS?[sfx.gasp,`마지막 ${DEATHS}개는 먹이 아직 마르지 않았다. 전부 오늘 날짜다.`]:['열두 번째 날짜는 작년 이맘때다.'])),
+ 'r13:X':(x,y)=>S.P.umb?hide(x,y,'옷장 문이 조금 열려 있다. 바닥이 젖었다. 숨을까?'):(sfx.knock(),knockT=1,say(['안에서 똑, 똑, 똑.','@me:…열지 않는 편이 좋겠어.']))
+};
+function interact(){
+ const [fx,fy]=front(),m=MAPS[S.m],ch=at(m,fx,fy),ns=npcs();
+ const n=ns.find(n=>n.x===fx&&n.y===fy)||(ch==='C'&&ns.find(n=>n.x===fx&&n.y===fy-1));
+ if(n)return NPCACT[n.id]();
+ const d=doorAt(S.m,fx,fy);
+ if(d){
+  const a=S.an;
+  // 한 뼘 열린 13호 문. 조사하면 문틈으로 들여다본 것이 된다(규칙 1: 손대지 말고 지나간다).
+  if(S.m==='hall'&&fy===1&&fx===12&&a&&a.t==='ajar'&&!a.peek){a.peek=1;sfx.creak(.5,.7);return say(['한 뼘 열린 문틈으로 안을 들여다보았다.','검은 우산들 사이에서, 누가 이쪽을 들여다보고 있었다.'],()=>violate('열린 13호 문은 들여다보지 말고 지나가야 했다. 규칙 1.'))}
+  if(S.m==='hall'&&fy===1&&a&&((a.t==='door13'&&fx===12)||(a.t==='twin'&&DOORX[a.to]===fx))){sfx.locked();return say([cg(firstTwin()?'key-door':''),'13이라 적힌 문의 손잡이를 잡았다. 얼음처럼 차갑다.','안쪽에서 누가 같이 잡고 있다.'],()=>violate('문패가 13인 문은 손잡이를 잡지 말고 지나가야 했다. 규칙 1.'))}
+  // 낮에 보는 못 박힌 문(12번 칸). 문 앞 마루만 닳아 있다.
+  if(S.day&&S.m==='hall'&&fx===12&&fy===1)return say([sfx.locked,'못 박힌 문. 밝은 데서 보니 이 문 앞 마루만 반들반들 닳아 있다.','누가 밤마다 이 앞에 서 있었던 것처럼.']);
+  const l=d.lock&&d.lock();if(l){sfx.locked();say([l])}return}
+ if(ch==='W'||ch==='L')return hide(fx,fy,ch==='L'?'칸막이 안에 숨을까?':'옷장 안에 숨을까?');
+ const fn=ACT[S.m+':'+ch];if(fn)fn(fx,fy);
+}
+// 앞 칸에 조사할 것이 있으면 표시를 그릴 자리(지도 좌표)를 돌려준다. interact() 와 같은 판정을 읽기만 한다.
+// 문은 잠긴 문에만 뜬다. 문패가 13으로 바뀌어도 잠김은 그대로라, 같은 문은 이상 현상이 있든 없든 늘 같게 보인다.
+function actTarget(){
+ const [fx,fy]=front(),m=MAPS[S.m],ch=at(m,fx,fy),n=npcs().find(n=>n.x===fx&&(n.y===fy||(ch==='C'&&n.y===fy-1)));
+ if(n)return [n.x*16+8,n.y*16-(n.id==='sis'?31:14)];
+ const d=doorAt(S.m,fx,fy);if(d)return d.lock&&d.lock()?[fx*16+8,fy*16-2]:null;
+ if(ch==='W'||ch==='L'||ch==='X')return [fx*16+8,fy*16-12];
+ return ACT[S.m+':'+ch]?[fx*16+8,fy*16-2]:null;
+}
+function front(){const [dx,dy]=DV[S.dir];return[Math.floor((S.x+dx*12)/16),Math.floor((S.y-4+dy*12)/16)]}
+
+/* ---------- 금고 ---------- */
+let padD=[0,0,0,0],padI=0,padCb=null;
+function openPad(cb){padD=[0,0,0,0];padI=0;padCb=cb;mode='pad';padT=0;padK=2.5;drawPad();$('pad').hidden=false}
+function drawPad(){
+ const w=$('digs');w.innerHTML='';
+ padD.forEach((v,i)=>{const c=document.createElement('div');c.className='dg'+(i===padI?' sel':'');
+  const u=document.createElement('button');u.type='button';u.textContent='▲';u.onclick=()=>{padI=i;padD[i]=(v+1)%10;sfx.beep();drawPad()};
+  const o=document.createElement('output');o.textContent=v;
+  const dn=document.createElement('button');dn.type='button';dn.textContent='▼';dn.onclick=()=>{padI=i;padD[i]=(v+9)%10;sfx.beep();drawPad()};
+  c.append(u,o,dn);w.appendChild(c)});
+}
+function padDone(ok){$('pad').hidden=true;mode='play';if(ok)padCb(padD.join(''))}
+$('pOk').onclick=()=>padDone(1);$('pNo').onclick=()=>padDone(0);
+
+/* ---------- 소지품 ---------- */
+// 차례: 지금 할 일 → 심야 숙박 안내 → 코하쿠가 한 말 → 소지품. 닫기 안내와 ▼(아래가 더 있을 때)는 넘기지 않는 아래 줄에 둔다.
+const TOUCH=matchMedia('(pointer:coarse)');
+function invMore(){const s=$('invS');$('invMore').hidden=s.scrollTop+s.clientHeight>=s.scrollHeight-4}
+function openInv(){
+ const l=$('invL');l.innerHTML='';$('goal').textContent=goal();if(!S.en.on)lastGoal=goal();
+ if(!S.inv.length){const li=document.createElement('li');li.textContent='아무것도 없다.';l.appendChild(li)}
+ S.inv.forEach(n=>{const li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span');b.textContent=n;s.textContent=ITEMS[n];li.append(b,s);const k=ITEMCG[n]&&ITEMCG[n]();if(k){const i=new Image();i.alt='';i.dataset.n=k;i.hidden=true;i.onload=()=>{i.hidden=false;invMore()};i.onerror=()=>i.remove();i.src=CG[k];li.append(i)}l.appendChild(li)});
+ const h=$('heardL'),hd=(S.P.heard||[]).filter(k=>HEARD[k]);h.innerHTML='';
+ hd.forEach(k=>{const li=document.createElement('li'),q=document.createElement('q'),s=document.createElement('span');q.textContent=HEARD[k][0];s.textContent=HEARD[k][1];li.append(q,s);h.appendChild(li)});
+ $('heard').hidden=!hd.length;
+ // 규칙표 맨 아래 번진 줄. 노란 우산을 집은 뒤에는 말라서 뒷말이 읽힌다('우산은 챙기셨나요'는 위협이 아니라 부탁이었다).
+ $('rlast').textContent=S.P.umb?'맨 아래 줄. 번진 글씨가 마르면서 읽힌다. "우산은 챙기셨나요, 하고 물으면 —— 그 사람의 우산을 돌려주세요."':'맨 아래 줄은 번져 있다. "우산은 챙기셨나요, 하고 물으면 ——"';
+ $('invHint').textContent=TOUCH.matches?'조사나 소지품으로 닫는다 · 쓸어 넘긴다':'조사 키나 X로 닫는다 · 위아래로 넘긴다';
+ $('rules').hidden=!has('심야 숙박 안내');$('inv').hidden=false;$('invS').scrollTop=0;mode='inv';invMore();
+}
+$('invS').addEventListener('scroll',invMore,{passive:true});
+
+/* ---------- 엔딩 ---------- */
+// [제목, 문장들, 꼬리표]. 꼬리표는 이번 판에 한 일. 몇 개를 봤는지는 본 엔딩 기록(endRec)이 따로 센다.
+const ENDS={
+ bad:['체크아웃',()=>['차가운 손이 어깨에 얹혔다.','"체크아웃, 되셨습니다."','13호실 그림 아래에 날짜가 하나 더 적혔다.'],'마지막 기록에서 다시 할 수 있다'],
+ regular:['단골',()=>['밥은 따뜻했고, 이름은 내 손으로 적었다.','이제 여주인의 말이 전부 들린다. 마을 사람들의 말도, 빗소리 사이의 말도.','내년 이맘때, 버스에서 내린 손님에게 내가 먼저 묻는다.','"우산은 챙기셨나요?"'],'두 번 먹고, 서명했다'],
+ // 대답하지 않고 숙박부도 그대로 둔 채 나오면, 다음 장마에 같은 인사로 다시 맞는다(체크인 때의 greet 음성).
+ bus:['아침 버스',()=>{const P=S.P;if(P.ans)return['숙박부에서 내 이름을 찢고, 첫 버스에 혼자 탔다.','정문 옆의 그 사람은 끝까지 우산을 기다리고 있었다.','손에 쥔 노란 우산이 아직 젖어 있다.','고개를 넘어도 비는 그치지 않았다.'];
+  const l=['첫 버스에 혼자 탔다. 기사는 아무것도 묻지 않았다.','고개를 넘자 비가 그쳤다. 돌아본 산은 아직 젖어 있다.','옷장 안에서 별명을 부르던 목소리에, 나는 끝내 대답하지 않았다.','주머니 속 사진에는 지금도 윤슬이 서 있다. 13이라 적힌 문 앞에.'];
+  if(!P.torn){if(P.sign)l.push('숙박부에는 내 손으로 쓴 이름이 아직 마르지 않았다.');l.push('다음 장마. "어서 오세요. 늦은 시간에 오셨네요, 손님."')}return l},'혼자 나왔다'],
+ umbrella:['우산',()=>['정문을 나서는 순간, 손에 검은 우산이 들려 있었다.',S.P.gave?'노란 우산을 쓴 윤슬이 첫 버스에 오른다. 이쪽을 보지 못한다.':'첫 버스가 떠난다. 아무도 타지 않았다.','"다음 날짜를 적을게요." 열세 번째 줄의 이름은 본인만 찢을 수 있다.','내년 이맘때, 누군가 나를 찾으러 온다. 나는 그 사람의 별명을 안다.'],'숙박부에 이름이 남았다'],
+ rain:['비 그침',()=>['정문을 나서자 비가 그쳤다. 윤슬이 노란 우산을 접었다.','등 뒤 프런트에서 종이 울렸다. 한 번, 두 번, 세 번.','"…그 종은, 세 번 울리면 안 되는데."','돌아보지 않았다. 찢어낸 줄 아래 남아 있던 이름을, 기억하기로 했다.'],'둘이 나왔다']
+};
+// 못 본 엔딩 하나에 대한 귀띔. 비 그침부터 차례로, 아직 못 본 것 하나만 보인다.
+const HINT={rain:'대답하고, 찢고, 돌려주었다면.',umbrella:'대답했지만, 이름은 그대로 두었다면.',bus:'옷장 안의 목소리에 끝내 대답하지 않았다면.',regular:'두 번 먹고, 손수 이름을 적었다면.',bad:'우산 쓴 손님에게 붙잡혔다면.'};
+// '본 엔딩 2/5 · 체크아웃 · ??? · 아침 버스 · ??? · ???'. 본 것만 이름이 밝게 보이고, now(방금 본 엔딩)는 호박색.
+function recLine(el,now){el.textContent='';el.append(`본 엔딩 ${ENDSEEN.size}/5`);EK.forEach(k=>{const s=document.createElement('span'),on=ENDSEEN.has(k);s.textContent=on?ENDS[k][0]:'???';if(on)s.className=k===now?'on now':'on';el.append(' · ',s)})}
+// 엔딩 카드마다 다른 점 글자 표식 [글자, 읽어 줄 말]. 체크아웃은 13호실 그림 아래 날짜 수(장면에서 한 줄 늘어난 그 수. 처음 잡히면 13),
+// 단골은 둘째 낮에 멈춘 채로 남은 복도 시계, 아침 버스와 비 그침은 첫 버스 05:10(비 그침만 밝게), 우산은 처음으로 돌아간 03:13.
+const MARK={bad:()=>[String(12+DEATHS),`그림 아래 날짜 ${12+DEATHS}개`],regular:()=>[clockStr(),'멈춘 시계 '+clockKo()],bus:()=>['05:10','첫 버스 5시 10분'],umbrella:()=>['03:13','다시 3시 13분'],rain:()=>['05:10','비가 그친 5시 10분']};
+// 엔딩 화면과 잡히는 순간에 건 타이머. 다시 하거나 처음으로 갈 때 모두 끈다(다시 시작한 판 위에서 종이나 목소리가 울리지 않게).
+let ENDT=[];const ENDLOG=[];
+function later(ms,fn,tag){const id=setTimeout(()=>{ENDT=ENDT.filter(x=>x!==id);ENDLOG.push(tag||'fx');fn()},ms);ENDT.push(id)}
+function clearEnd(){ENDT.forEach(clearTimeout);ENDT=[]}
+// 잡힌 대가: 복도 시계가 13분 더 이르다(그 밤 시작 아래로는 안 감). 셋째 밤 05:10 아래로 내려가면 그 뒤의 일도 처음부터.
+function penalize(s){let lost=false;if(s.night&&!s.day){if(s.clock>(s.night-1)*3){s.clock--;lost=true}if(s.night===3&&s.clock<9)Object.assign(s.F,{dawn:0,vf:0,dq:0,fin:0,bellN:0,last:0})}return lost}
+// RT 는 끝 화면 '다시' 단추가 불러올 기록. 체크아웃이면 'bad'(마지막 기록에서, 대가를 치르고),
+// 다른 엔딩은 갈림길 기록: 단골은 둘째 낮 시작, 셋째 밤 엔딩은 숙박부를 받은 때(찢기와 건네기를 다시 고를 수 있다).
+// 엔딩이 정해지는 순간 기록(본 엔딩, 다시 할 기록, 잡힌 대가)부터 남기고, 짧은 도트 장면(OUT)을 지나 카드(endCard)를 띄운다.
+// now 를 주면 장면 없이 바로 카드(시험 도구가 카드만 볼 때).
+let RT=null;
+function ending(k,now){
+ clearEnd();
+ mode='outro';$('end').hidden=true;S.hidden=null;$('hidebar').hidden=true;$('vig').style.opacity=0;vn(0);msgEl.hidden=true;$('inv').hidden=true;$('pad').hidden=true;padCb=null;Q=[];qDone=null;S.end=k;
+ ENDSEEN.add(k);sset('ends',EK.filter(x=>ENDSEEN.has(x)));saveSeen();
+ // 잡혔으면 저장도 대가를 치른 기록으로 바꿔 둔다(장면 도중에 새로고침해서 대가를 피하지 못하게).
+ const cp=k==='bad'&&CP?JSON.parse(CP):null;
+ if(k==='bad'){RT=CP?'bad':null;if(cp){penalize(cp);saveCP(JSON.stringify(cp))}}
+ else{const c=k==='regular'?'d2':'f3',rec=CH[c]||CP;RT=rec?{cp:rec,ck:CH[c]?c:null}:null}
+ startOutro(k);if(now)outroDone('now');
+}
+function endCard(k){
+ mode='end';$('stage').classList.remove('cine');$('skip').classList.remove('on');
+ const [h,ps,tag]=ENDS[k];$('endH').textContent=h;
+ const cp=k==='bad'&&CP?JSON.parse(CP):null,lose=cp&&cp.night&&!cp.day&&cp.clock>(cp.night-1)*3;
+ $('endTag').textContent=tag+(lose?'. 다시 하면 시계가 13분 이르다':'');
+ recLine($('endRec'),k);
+ const miss=['rain','umbrella','bus','regular','bad'].find(x=>!ENDSEEN.has(x));$('endHint').dataset.want=miss?'1':'';$('endHint').hidden=!miss;$('endHint').textContent=miss?'못 본 엔딩 하나 · '+HINT[miss]:'';
+ const [ck,cl]=MARK[k]();$('end').dataset.k=k;dots($('endClock'),ck,true);$('endClock').setAttribute('aria-label',cl);
+ const p=$('endP');p.innerHTML='';ps().forEach(t=>{const e=document.createElement('p');e.className='l';e.textContent=t;p.appendChild(e)});
+ $('retry').hidden=!RT;$('retry').textContent=k==='bad'||!RT?'마지막 기록에서 다시':recName(JSON.parse(RT.cp))+'부터 다시';
+ $('ch2').hidden=k==='bad'||!CH.n2;
+ $('end').hidden=false;
+ // 장면에서 이미 난 소리(종 세 번, 새소리)는 카드에서 되풀이하지 않는다. 장면을 넘겼으면 카드에서 낸다.
+ const did=b=>!!OUT&&OUT.beats.includes(b);
+ setG(BZ,0);setG(DR,k==='bad'||k==='umbrella'?.06:0);
+ if(k==='bus'){hush();setG(RG,S.P.ans?.04:.012);sfx.chirp();if(!S.P.ans&&!S.P.torn)later(2600,()=>{setG(RG,.05);vplay('greet')},'greet')}
+ // 단골: '우산은 챙기셨나요?'를 순경과 할머니가 겹쳐 말한다(같은 문장 傘は、お持ちですか). 목소리를 꺼 두었으면 내지 않는다.
+ if(k==='regular'){hush();setG(RG,.05);later(2200,()=>{if(!VO)return;VLOG.push('c_3','v_1');play('v:c_3',{v:.55});play('v:v_1',{v:.5,d:.2})},'village')}
+ if(k==='umbrella'){hush();setG(RG,.06);later(2400,()=>vplay('k_u1'),'k_u1')}
+ if(k==='rain'){hush();setG(RG,0);if(!did('rainstop'))sfx.chirp();const rung=did('bell3');if(!rung)[1.6,2.3,3].forEach(d=>later(d*1000,sfx.bell,'bell'));later(rung?2400:4300,()=>vplay('bell3'),'bell3')}
+ OUT=null;
+ fitEnd();$('stage').scrollTop=0;$('end').scrollTop=0;($('retry').hidden?$('again'):$('retry')).focus({preventScroll:true});
+}
+// 좁은 폰 무대에서 카드가 넘치면 차례로 조인다. 넘치지 않으면 아무것도 바꾸지 않는다(데스크톱과 390 폭 폰은 그대로). 무대 크기가 바뀌면 다시 잰다.
+function fitEnd(){
+ const e=$('end'),h=$('endHint'),over=()=>e.scrollHeight>e.clientHeight+1;if(e.hidden)return;
+ e.classList.remove('tight','tighter');h.hidden=!h.dataset.want;
+ if(over())e.classList.add('tight');if(over())h.hidden=true;if(over())e.classList.add('tighter');
+}
+
+/* ---------- 엔딩 앞 짧은 장면 ---------- */
+// 카드 전에 엔딩마다 다른 3~6초짜리 도트 장면. 타일과 사람은 놀이 화면과 같은 함수(drawTile, drawPlayer, drawNpc, drawEnemy)로,
+// 걷는 그림도 같은 네 장 걸음이다. 1층 정문 쪽을 2배로 가까이 보고(사람이 정문 문틀 아래로 나가면 잘린다), 위아래에 검은 띠를 둔다.
+// 비 그침: 정문이 열리고 둘이 나간다. 문턱을 넘자 빗줄기가 멎고 빗소리가 사라진다. 등 뒤 카운터에서 종이 세 번, 코하쿠 머리 위에 검은 우산.
+// 우산: 윤슬(건넸으면 노란 우산)이 먼저 나가고, 문턱에 선 내 머리 위에 검은 우산이 펼쳐진다. 첫 버스 불빛이 떠난다.
+// 아침 버스: 정문 밖 빗속에서 버스 불빛이 다가오고, 혼자 나간다(대답했으면 정문 옆의 그 사람은 그대로 서 있다). 불빛이 떠난다.
+// 단골: 다음 해 밤. 카운터 안에 둘이 서 있다(코하쿠와 고개 숙인 나). 젖은 손님이 들어와 카운터 앞에 서면 내가 고개를 든다.
+// 체크아웃: 13호실 그림을 가까이. 그림 아래 세로로 적힌 날짜(12 + 잡힌 횟수 줄) 가운데 마지막 줄이 지금 적히고 먹이 흘러내린다.
+// 조사 키, 소지품 키, 탭으로 넘긴다. 처음 SKIP_LOCK 초는 넘기지 않는다(고르던 손에 넘어가지 않게). 시간은 게임 시간으로만 흐른다.
+// 장면은 난수(Math.random)를 새로 쓰지 않는다. 비 그침의 새소리(sfx.chirp)는 카드에서 내던 것을 장면으로 옮겼을 뿐이라
+// 넘기든 안 넘기든 한 번만 난다(씨앗을 고정한 시험에서 뒤의 순서가 밀리지 않게). 빗장 소리는 정문을 고를 때 이미 났으므로 장면에서는 문 소리부터.
+const SKIP_LOCK=.4,OUTLOG=[];let OUT=null;
+const OUTS={
+ rain:{dur:5.8,at:[[.3,'door'],[1.9,'rainstop'],[2.8,'bell1'],[3.5,'bell2'],[4.2,'bell3'],[4.45,'kumb']]},
+ umbrella:{dur:5.4,at:[[.3,'door'],[2.6,'umb'],[2.9,'bus']]},
+ bus:{dur:5.4,at:[[.3,'door'],[.6,'bus'],[3.4,'depart']]},
+ regular:{dur:5.4,at:[[.4,'door'],[1,'guest'],[3.6,'look']]},
+ bad:{dur:3.2,at:[[0,'date'],[.5,'s1'],[.8,'s2'],[1.1,'s3'],[1.4,'s4'],[1.6,'drip']]}
+};
+const engine=d=>{tone(44,d,'sawtooth',.03,6);tone(88,d,'sine',.02,4)};
+const brush=()=>tone(1700,.09,'sawtooth',.012,-900);
+const OUTFX={door:()=>sfx.door(),rainstop:()=>{setG(RG,0);sfx.chirp()},bell1:()=>sfx.bell(),bell2:()=>sfx.bell(),bell3:()=>sfx.bell(),
+ kumb:()=>{sfx.cloth();tone(70,1.4,'sine',.06)},umb:()=>{sfx.cloth();sfx.creak(.3,.6);setG(DR,.06)},bus:()=>engine(2.6),depart:()=>{tone(2600,.5,'sine',.01,-1400);engine(1.8)},
+ guest:()=>{for(let i=0;i<6;i++)play(STEPS[i%4],{v:.22,r:.7,lp:700,d:i*.42})},look:()=>tone(330,.6,'sine',.03,-60),
+ date:()=>{setG(DR,.09);setG(RG,.02)},s1:brush,s2:brush,s3:brush,s4:brush,drip:()=>tone(1500,.14,'sine',.05,-800)};
+// 장면 동안 천둥은 치지 않는다(비가 그친 뒤에 울리지 않게, 걸려 있던 천둥은 거둔다).
+function startOutro(k){
+ const P=S.P,o=OUTS[k];
+ OUT={k,t:0,dur:o.dur,at:o.at.slice(),beats:[],ans:!!P.ans,gave:!!P.gave,deaths:DEATHS,
+  fs:{m:k==='bad'?'r13':'lobby',P:{power:1,umb:1},F:{},day:0,night:k==='regular'?1:3,clock:k==='regular'?0:9,an:null,hidden:null,x:128,y:100,inv:[]}};
+ thunderT=0;$('stage').classList.add('cine');$('skip').textContent=TOUCH.matches?'탭하면 넘긴다':'조사 키로 넘긴다';$('skip').classList.remove('on');
+ setG(BZ,k==='regular'?.01:0);setG(RG,k==='bad'?.02:k==='rain'?.065:.06);setG(DR,k==='bad'?.09:.025);
+}
+function updOutro(dt){
+ const o=OUT;o.t+=dt;
+ while(o.at.length&&o.at[0][0]<=o.t){const b=o.at.shift()[1];o.beats.push(b);OUTFX[b]()}
+ $('skip').classList.toggle('on',o.t>.8);
+ if(o.t>=o.dur)outroDone(false);
+}
+function outroDone(skip){if(mode!=='outro'||!OUT)return;OUTLOG.push({k:OUT.k,t:+OUT.t.toFixed(2),dur:OUT.dur,skip,beats:OUT.beats.slice()});endCard(OUT.k)}
+// 장면에서 걷는 사람의 자리. t0 에서 t1 사이에 a 에서 b 로 간다.
+const lerp=(a,b,t0,t1,t)=>a+(b-a)*clamp((t-t0)/(t1-t0),0,1);
+const walking=(t0,t1,t)=>t>t0&&t<t1;
+// 정문 두 칸(32×16). op 0 닫힘 → 1 활짝. 문짝 두 장이 양옆 벽으로 밀려 들어가고 바깥(sky)이 보인다. 빗줄기는 유리 너머로도 보인다.
+function outDoor(X,Y,op,sky,glass,rain){
+ R('#1e1612',X,Y,32,16);R(sky,X+1,Y+2,30,13);
+ const w=Math.round(14*(1-op));
+ if(w>0){R(glass,X+1,Y+2,w,13);R(glass,X+31-w,Y+2,w,13);R('#c8a45a',X+w-1,Y+8,1,3);R('#c8a45a',X+32-w,Y+8,1,3)}
+ if(rain)for(let i=0;i<6;i++){const ry=((T*90+i*7)%12)|0;R('#7d90a8',X+3+i*5,Y+2+ry,1,2)}
+}
+// 정문 밖 버스 불빛 두 점. p 다가옴(0→1), q 떠남(0→1).
+function busLights(X,Y,p,q){
+ if(p<=0||q>=1)return;const s=p<.5?1:2,g=3+Math.round(p*5),cx=X+16+Math.round(q*20),y=Y+8+Math.round(q*2);
+ ctx.save();ctx.beginPath();ctx.rect(X+1,Y+2,30,13);ctx.clip();ctx.globalAlpha=(.35+.65*Math.min(p,1-q));
+ R('#e6dfcb',cx-g-s,y,s,s);R('#e6dfcb',cx+g,y,s,s);ctx.restore();
+}
+// 처음 0.35초는 검은 화면에서 밝아지고, 마지막 0.45초는 검게 잠겨 카드로 이어진다.
+function drawOutro(){
+ const o=OUT;if(o.k==='bad')drawDates(o);
+ else{const keep=S;S=o.fs;try{lobbyScene(o)}finally{S=keep}}
+ const b=clamp(Math.max(1-o.t/.35,(o.t-(o.dur-.45))/.45),0,1);if(b>0){ctx.fillStyle=`rgba(0,0,0,${b.toFixed(2)})`;ctx.fillRect(0,0,VW,VH)}
+}
+// 1층 정문 쪽을 2배로. 보이는 곳은 지도 (48,12)부터 160×120. 장면마다 사람과 문과 빛만 다르다.
+function lobbyScene(o){
+ const t=o.t,k=o.k,ox=48,oy=12,Z=2,m=MAPS.lobby,dawn=k!=='regular';
+ const dOp=lerp(0,1,.3,1.1,t),stop=k==='rain'&&t>=1.9,bus=k==='bus'?lerp(0,1,.6,2.6,t):k==='umbrella'?1:0,dep=k==='bus'?lerp(0,1,3.4,4.8,t):k==='umbrella'?lerp(0,1,2.9,4.6,t):0;
+ const sky=k==='regular'?'#10161e':stop?'#8e9ba6':'#4f5d6e',glass=dawn?'#3d4a58':'#202c38';
+ ctx.save();ctx.scale(Z,Z);
+ for(let ty=1;ty<=8;ty++)for(let tx=3;tx<=12;tx++)drawTile(m,tx,ty,tx*16-ox,ty*16-oy);
+ outDoor(112-ox,112-oy,k==='regular'?lerp(0,1,.4,1,t)*(1-lerp(0,1,4.2,4.8,t)):dOp,sky,glass,!stop);
+ if(bus)busLights(112-ox,112-oy,bus,dep);
+ // 종이 울리는 동안 종 둘레에 작은 반짝임
+ for(const [b,bt] of [['bell1',2.8],['bell2',3.5],['bell3',4.2]])if(k==='rain'&&t>=bt&&t<bt+.3){[[84,46],[91,46],[87,44]].forEach(([x,y])=>R('#e6dfcb',x-ox,y-oy,1,1))}
+ const sp=[],fr=on=>on?(T*7|0)%4:0;
+ // 카운터 안의 코하쿠. 비 그침에서는 세 번째 종 뒤 머리 위에 검은 우산이 펼쳐진다.
+ sp.push([44,()=>{drawNpc({id:'kohaku',x:4,y:2},ox,oy);if(k==='rain'&&t>=4.45)umbOver(Math.round(72-6-ox),Math.round(44-18-oy),(t-4.45)/.2)}]);
+ if(k==='regular'){
+  // 카운터 안에 직원이 둘. 나는 고개를 숙이고 있다가, 손님이 카운터 앞에 서면 든다.
+  sp.push([44,()=>drawNpc({id:'me',x:5,y:2,down:t<3.6},ox,oy)]);
+  const gy=lerp(150,76,1,2.6,t),gx=lerp(128,88,2.6,3.3,t),mv=walking(1,3.3,t);
+  sp.push([gy,()=>{drawPlayer(gx-ox,gy-oy,t<2.6?3:t<3.3?1:3,fr(mv),PLG);if(t>2){const d=(T*9|0)%5;R('#5d7290',gx-ox-4,gy-oy-2+d,1,1);R('#5d7290',gx-ox+4,gy-oy-1+(d+2)%5,1,1)}}]);
+ }else{
+  // 정문 옆의 그 사람(대답했고 건네지 않았으면 검은 우산으로 그대로 서 있다)
+  const sisOut=k==='rain'||(k==='umbrella'&&o.gave);
+  if(o.ans&&!sisOut)sp.push([92,()=>drawEnemy(152-ox,92-oy,false)]);
+  if(k==='rain'){
+   const y=lerp(84,170,.9,3,t),mv=walking(.9,3,t);
+   sp.push([y,()=>drawPlayer(120-ox,y-oy,0,fr(mv))]);
+   sp.push([y+.5,()=>drawEnemy(137-ox,y-oy,true,stop)]);
+  }else if(k==='umbrella'){
+   if(o.gave){const y=lerp(92,170,.6,2.2,t),x=lerp(152,134,.6,1,t);sp.push([y,()=>drawEnemy(x-ox,y-oy,true)])}
+   const y=lerp(76,116,1.4,2.5,t),mv=walking(1.4,2.5,t);
+   sp.push([y,()=>{drawPlayer(128-ox,y-oy,0,fr(mv));if(t>=2.6)umbOver(Math.round(128-6-ox),Math.round(y-18-oy),(t-2.6)/.25)}]);
+  }else{
+   const y=lerp(76,170,1.2,3.3,t),mv=walking(1.2,3.3,t);
+   sp.push([y,()=>drawPlayer(128-ox,y-oy,0,fr(mv))]);
+  }
+ }
+ // 정문을 나간 사람은 문틀 아래에서 잘린다(문 위쪽 방 전체와 정문 구멍만 그린다)
+ ctx.save();ctx.beginPath();ctx.rect(0,0,VW,112-oy);ctx.rect(113-ox,112-oy,30,16);ctx.clip();
+ sp.sort((a,b)=>a[0]-b[0]).forEach(s=>s[1]());ctx.restore();
+ ctx.restore();
+ // 어둠과 빛: 등 두 개, 열린 정문으로 드는 새벽빛(비가 그치면 더 밝게), 다가오는 버스 불빛
+ const a=k==='regular'?.6:stop?.36:.5,S2=(x,y)=>[(x-ox)*Z,(y-oy)*Z];
+ lx.globalCompositeOperation='source-over';lx.clearRect(0,0,VW,VH);lx.fillStyle=`rgba(3,3,8,${a})`;lx.fillRect(0,0,VW,VH);lx.globalCompositeOperation='destination-out';
+ [[72,88],[184,88]].forEach(([x,y])=>glow(...S2(x,y),140,.85));
+ const dop=k==='regular'?lerp(0,1,.4,1,t)*(1-lerp(0,1,4.2,4.8,t)):dOp;
+ if(dop>0)glow(...S2(128,116),(stop?120:80)*Math.max(dop,.3),(dawn?.55:.3)+(stop?.35:0)+bus*(1-dep)*.25);
+ ctx.drawImage(lc,0,0);
+ // 벽등과 카운터의 종이 등
+ if(S.P.power&&!S.day){ctx.globalCompositeOperation='lighter';SCN.lobby.forEach(([tx,ty])=>addPool('bulb2',...S2(tx*16+8,ty*16+8),20*Z,17*Z,'255,170,72',.55));addPool('andon2',...S2(78,45),26*Z,22*Z,'255,196,110',.26);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  SCN.lobby.forEach(([tx,ty])=>{const [x,y]=S2(tx*16+6,ty*16+7);R('#ffd27a',x,y,4*Z,Z);R('#fff3cf',x+Z,y,2*Z,2*Z)})}
+ R('#000',0,0,VW,8);R('#000',0,VH-8,VW,8);
+}
+// 체크아웃: 13호실 그림(지도의 Q 칸을 3배로)과 그 아래 벽에 세로로 적힌 날짜들(두 자·점·두 자). 오른쪽부터 왼쪽으로 적혀 있고,
+// 맨 왼쪽 줄(이번에 잡힌 날짜)이 한 자씩 적힌 뒤 마르지 않은 먹이 흘러내린다. 날짜 수는 12 + 잡힌 횟수(그림을 조사하면 나오는 수와 같다).
+const GLY=['111010010','010111010','101010101','110011001','011110010','100111100','111101111','010010011'];
+function drawDates(o){
+ const t=o.t,n=Math.min(12+o.deaths,30),wall='#3a1c1b';
+ R(wall,0,0,VW,VH);for(let x=4;x<VW;x+=12)R('#331817',x,0,1,VH);
+ const keep=S;S=o.fs;try{ctx.save();ctx.translate(136,20);ctx.scale(3,3);drawTile(MAPS.r13,5,1,0,0);ctx.restore()}finally{S=keep}
+ ctx.save();ctx.scale(2,2);
+ const w=n*5-2,x0=80+Math.round(w/2)-3,y0=46,ROW=[0,4,'.',11,15];
+ for(let c=0;c<n;c++){
+  const last=c===n-1,shown=last?clamp(Math.floor((t-.35)/.3)+1,0,5):5,X=x0-c*5,ink=last?'#070202':'#1a0a0a';
+  ROW.slice(0,shown).forEach((r,g)=>{if(r==='.'){R(ink,X+1,y0+9,1,1);return}const gl=GLY[(c*5+g*3)%GLY.length];for(let p=0;p<9;p++)if(gl[p]==='1')R(ink,X+p%3,y0+r+(p/3|0),1,1)});
+  if(last&&t>=1.6){const d=Math.round(lerp(0,10,1.6,2.8,t));R(ink,X+1,y0+18,1,d);R('#7a3030',X+1,y0+18+d,1,1)}
+  if(last&&shown===5)R('#6a2a2a',X+2,y0+((T*6|0)%18),1,1);
+ }
+ ctx.restore();
+ lx.globalCompositeOperation='source-over';lx.clearRect(0,0,VW,VH);lx.fillStyle='rgba(3,3,8,.55)';lx.fillRect(0,0,VW,VH);lx.globalCompositeOperation='destination-out';glow(160,92,150,.9);ctx.drawImage(lc,0,0);
+ ctx.fillStyle='rgba(120,0,0,.16)';ctx.fillRect(0,0,VW,VH);
+ R('#000',0,0,VW,8);R('#000',0,VH-8,VW,8);
+}
+// 잡히면 1.25초 동안 손님을 화면 가운데에 크게 그린 뒤(render) 체크아웃 장면(그림 아래 날짜)을 지나 끝 화면으로 간다. 떠 있던 창은 모두 닫는다.
+function caught(){hush();sfx.caught();vplay('g_c');DEATHS++;shake=.6;flash=.6;czT=T;mode='freeze';vn(0);msgEl.hidden=true;$('inv').hidden=true;$('pad').hidden=true;padCb=null;$('hidebar').hidden=true;later(1250,()=>ending('bad'),'caught')}
+// 기록. 손님이 쫓아오는 동안에는 남기지 않는다(되살아나자마자 잡히지 않게). 이 브라우저에도 남긴다.
+function setCP(){if(S.en.on)return;CP=JSON.stringify(S);saveCP();saveSeen()}
+// 기록에서 되살린다(다시, 이어서, 둘째 밤부터). 숨어 있던 기록이면 숨은 채로, 첫째 밤 전화 직후 기록이면 바로 쫓긴다.
+// 셋째 밤 5시 10분이 된 바로 그때의 기록(F.dq, 새벽 대사를 기다리는 중)이면 종 타이머처럼 새벽 대사도 다시 건다(그 뒤 마지막 추격이 이어진다).
+function resume(lines){
+ clearEnd();hush();setG(RG,.05);TM=[];fade=0;fdir=0;vn(0);msgEl.hidden=true;$('inv').hidden=true;$('pad').hidden=true;Q=[];qDone=null;cgAhead();
+ CP=JSON.stringify(S);saveCP();setClock();$('end').hidden=true;$('title').hidden=true;$('hidebar').hidden=!S.hidden;if(S.hidden)hb();mode='play';toast();armBells();
+ if(S.night===3&&!S.day&&S.F.dq)after(.6,dawnSay);
+ if(S.night===1&&S.F.call&&!S.F.fled&&!S.en.on)spawnGuest([...lines,'계단에서 젖은 발소리가 내려온다.']);
+ else say(lines);
+}
+$('retry').onclick=()=>{
+ if(!RT)return;
+ if(RT==='bad'){S=JSON.parse(CP);const lines=['…다시, 그 순간이다.'];if(penalize(S))lines.push(`복도 시계는 ${clockKo()}. 잡히기 전보다 13분 이르다.`);return resume(lines)}
+ const r=RT;S=JSON.parse(r.cp);if(r.ck)trimAfter(r.ck);
+ resume([S.day?`…다시, ${ORD[S.day]} 낮.`:`…다시, ${ORD[S.night]} 밤. 복도 시계는 ${clockKo()}.`]);
+};
+// 별명에 대답할지 다시 고를 수 있게, 둘째 밤이 시작될 때의 기록에서 다시.
+$('ch2').onclick=()=>{if(!CH.n2)return;S=JSON.parse(CH.n2);trimAfter('n2');resume(['…다시, 둘째 밤이다.',`손목시계는 ${clockKo()}.`])};
+// 저장된 판. 깨졌거나 모양이 다르면 없는 것으로 친다.
+function savedRun(){const sv=sget('save');try{const s=sv&&sv.v===1&&typeof sv.cp==='string'?JSON.parse(sv.cp):null;return s&&s.night>=1&&MAPS[s.m]&&s.P&&s.F?{s,sv}:null}catch(e){return null}}
+function showTitle(){const r=savedRun();$('contRow').hidden=!r;$('title').classList.toggle('back',!!r||ENDSEEN.size>0);$('title').classList.toggle('saved',!!r);goArm(false);if(r)$('cont').textContent=`이어서 · ${r.s.name} · ${recName(r.s)}`;$('titleRec').hidden=!ENDSEEN.size;recLine($('titleRec'));$('title').hidden=false;cgAhead()}
+$('cont').onclick=()=>{const r=savedRun();if(!r)return;audio();DEATHS=r.sv.deaths|0;S=r.s;lastGoal='';noteT=0;resume(['…빗소리가 다시 들린다.'])};
+$('again').onclick=()=>{clearEnd();hush();$('end').hidden=true;mode='title';S=null;showTitle();$('stage').scrollTop=0;($('contRow').hidden?$('nm'):$('cont')).focus({preventScroll:true})};
+// 저장이 있을 때 새로 시작은 두 번 눌러야 한다. 처음 누르면 단추 글이 바뀌고, 한 번 더 누르면 그때 기록을 지우고 시작한다.
+const GO={go:'버스에서 내린다',goFull:'도입 전체 읽고 시작'};
+function goArm(on,id){for(const k in GO){const g=$(k),a=on&&k===id;g.dataset.arm=a?'1':'';g.classList.toggle('arm',a);g.textContent=a?'기록을 지우고 처음부터?':GO[k]}}
+for(const id in GO)$(id).onclick=()=>{if(savedRun()&&!$(id).dataset.arm)return goArm(true,id);audio();const n=$('nm').value.trim().slice(0,6)||'서리',k=$('nk').value.trim().slice(0,6)||'리야';$('title').hidden=true;mode='play';newGame(n,k,id==='goFull')};
+// 소리와 목소리 설정도 남긴다.
+{const o=sget('opt');if(o){muted=!!o.m;VO=o.v!==false}}
+function optSync(){$('mute').textContent=muted?'소리 켜기':'소리 끄기';$('voice').textContent=VO?'목소리 끄기':'목소리 켜기';sset('opt',{m:muted,v:VO})}
+optSync();
+$('mute').onclick=()=>{muted=!muted;if(MG)MG.gain.value=muted?0:.9;optSync()};
+$('voice').onclick=()=>{VO=!VO;if(!VO)hush();optSync()};
+addEventListener('pagehide',saveSeen);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveSeen()});
+showTitle();
+
+/* ---------- 이동 / 충돌 ---------- */
+const SOLID='#NKQMFDWBbTPCHAOGULX';
+function solid(m,mk,tx,ty){
+ if(mk===S.m&&npcs().some(n=>n.x===tx&&n.y===ty)&&!((S.x>>4)===tx&&((S.y-4)>>4)===ty))return true;
+ const c=at(m,tx,ty);if(c==='d'||c==='S'){const d=doorAt(mk,tx,ty);return !!(d&&d.lock&&d.lock())}return SOLID.includes(c)}
+function free(x,y){const m=MAPS[S.m];for(const [px,py] of [[x-5,y-4],[x+5,y-4],[x-5,y+2],[x+5,y+2]])if(solid(m,S.m,Math.floor(px/16),Math.floor(py/16)))return false;return true}
+let fade=0,fdir=0,pendW=null;
+function warp(d){pendW=d;fdir=1;mode='fade';sfx.door();dropSndNote()}
+// 잠긴 문에 걸어 부딪히면 짧게 알려 준다(1.6초에 한 번). 손잡이를 잡는 조사와 달리 규칙 위반이 아니다. 문패와 상관없이 같은 말.
+let bumpT=0;
+function bump(){if(bumpT>0)return;const [fx,fy]=front(),d=doorAt(S.m,fx,fy);if(!d||!d.lock||!d.lock())return;bumpT=1.6;sfx.locked();toast(S.day?'낮에는 잠겨 있다':'잠겨 있다',1.6)}
+// 쫓아오던 손님은 같은 문으로 따라 들어온다. 보이게 쫓던 손님은 문까지 실제로 걸어올 만큼만 늦고(0.6~2.4초),
+// 아직 나타나기 전이던 손님은 남은 시간에 0.8초만 더한다. 문을 지날 때마다 처음부터 다시 세지 않는다.
+function doWarp(){
+ const d=pendW,e=S.en;
+ if(S.m==='hall')judge(d);
+ if(e.on){const to={m:d.to,x:d.tx*16+8,y:d.ty*16+12};
+  if(e.follow)e.follow={...to,t:Math.min(e.follow.t+.8,3)};
+  else if(e.m===S.m&&e.mode==='chase')e.follow={...to,t:clamp(Math.hypot(e.x-(d.x*16+8),e.y-(d.y*16+12))/57,.6,2.4)}}
+ S.prev=S.m;S.m=d.to;S.x=d.tx*16+8;S.y=d.ty*16+12;S.dir=d.d;
+}
+function onEnter(){
+ cgAhead();toast();const F=S.F,P=S.P,r=S.jr,j=S.ja;S.jr=0;S.ja=null;
+ if(r===-1)return violate(MISS[j.t]);
+ if(r>0)tickClock(1,whyOf(j));else if(r===-2)tickClock(-1);else if(j)toast('되돌아왔다. 시계는 그대로다',2.4);
+ // 둘째 밤 할당량과 13호실을 마치면 아래층에서 발소리가 여럿 난다(할 일이 '1층'으로 바뀐다). 우비들은 1층을 떠나면 사라진다.
+ if(S.night===2&&!S.day&&F.r13&&S.clock>=quota()&&!F.rc&&!F.rcq){F.rcq=1;after(1,()=>{for(let i=0;i<8;i++)play(pick(STEPS),{v:.13,r:.6,lp:380,d:i*.3})})}
+ if(F.rc===1&&S.m!=='lobby')F.rc=2;
+ if(S.day===2&&F.fol===1&&S.m==='r12')F.fol=2;
+ if(S.m==='hall'){
+  if(S.night===1&&F.k11)F.gone=1;
+  if(!F.vh){F.vh=1;return say(S.day===1?['복도. 낮인데도 어둑하다. 문패는 11, 12, 14.','하나는 문패가 없고 못이 박혀 있다.','@me:(밝을 때 둘러보자. 밤에는 못 보던 게 보일지도 몰라.)']
+   :S.day===2?['복도. 아래층에서 북을 고르는 소리가 올라온다.','@me:(어제 낮에 본 것들, 그대로 있을까.)']
+   :S.night===1?['복도. 빗소리가 한층 가까이 들린다.','문패는 11, 12, 14. 하나는 문패가 없고 못이 박혀 있다.','@me:…13은 없네.','오른쪽 끝에 아래층으로 내려가는 계단이 있다.']
+   :S.night===3?['문패가 전부 13이다.','@me:…내 방은 왼쪽에서 두 번째. 문패 없던 문은 세 번째.']
+   :['복도. 어젯밤과 같아 보인다.','같아 보이는 것과 같은 것은 다르다.'])}
+  if(S.day===1&&F.tome&&F.cop&&!F.chorus){F.chorus=1;chorus()}
+  if(S.day===2){
+   if(F.cop&&!F.fol){F.fol=1;return say(['계단을 올라오니, 순경이 12호실 문 앞에 서 있다.','@me:…언제 올라왔지. 분명 아래층에 있었는데.'])}
+   if(F.fol===2&&!F.folg){F.folg=1;return say(['순경은 없다. 12호실 문 앞 마루에 젖은 구두 자국만 남았다.'])}
+  }
+  if(S.night===3&&!S.day&&F.dawn&&!F.last&&!F.dq&&!S.en.on)return finalChase();
+  if(!S.day)rollHall(S.prev);
+ }else if(S.m==='lobby'){
+  if(S.day){if(!F.vl){F.vl=1;say(S.day===1?['1층 프런트. 낮에는 사람이 있다.','여주인, 순경, 소파 앞의 할머니. 셋 다 이쪽을 보고 웃는다.']:['1층 프런트. 어제와 같은 자리에 같은 사람들.','계단 옆에 코하쿠가 서 있다. 아무도 그쪽을 보지 않는다.'])}return}
+  if(S.en.on)return;
+  if(S.night===1){
+   if(!F.vl){F.vl=1;say(['1층 프런트. 카운터 너머에 코하쿠가 서 있다.','불이 나갔는데도 장부를 넘기고 있다.'])}
+   else if(F.gone&&!F.vg){F.vg=1;say(['프런트에 아무도 없다.','@me:…어디 갔지.'])}
+  }else if(S.night===2){
+   if(F.r13&&S.clock>=quota()&&!F.rc){F.rc=1;F.tw=1;S.tw=null;F.vl=1;return rcScene()}
+   if(F.rc===2&&!F.rcv){F.rcv=1;return say(['프런트에는 코하쿠뿐이다. 바닥에 젖은 발자국만 빽빽하게 남았다.'])}
+   if(!F.vl){F.vl=1;say(['코하쿠가 어젯밤과 같은 자리에 서 있다.','여주인은 그런 사람이 없다고 했다.'])}
+   else if(F.hint&&!F.tw){F.tw=1;S.tw={real:S.pass%2,up:0};say([duo,'카운터에 두 사람이 서 있다.','둘 다 코하쿠다. 둘 다 고개를 숙이고 있다.','@me:…야간 직원은 한 명이라고 했어.'])}
+  }else if(S.night===3){
+   if(!F.tw){F.tw=1;S.tw={real:(S.pass+1)%2,up:0};say([duo,'카운터에 두 사람이 서 있다.','둘 다 코하쿠다. 둘 다 고개를 숙이고 있다.','@me:종은 두 번까지. 오늘은 특히.'])}
+   else if(S.clock>=9&&!F.vf&&!F.dq){F.vf=1;say(['프런트의 시계도 5시 10분이다. 정문 유리 너머가 희미하게 밝다.'].concat(P.ans?[gateCut,'정문 옆에 우산을 쓴 사람이 서 있다. 쫓아오지 않는다.']:[]))}
+  }
+ }else if(S.m==='r13'&&!F.v13){F.v13=1;sfx.sting();say(['공기가 축축하고 비린내가 난다.','벽을 따라 젖은 우산이 빽빽하다. 전부 검은색이다.','@me:…우산이 왜 이렇게 많아.'])}
+}
+// 첫째 낮, 1층 사람들과 이야기한 뒤 복도에 다시 서면 계단 아래에서 순경(c_3)과 할머니(v_1)의 같은 물음이 겹쳐 들린다.
+// 목소리를 꺼 두었으면 소리는 내지 않고, 자막 한 줄은 그대로 띄운다.
+function chorus(){if(VO){if(play('v:c_3',{v:.35,lp:900,pan:.5}))VLOG.push('c_3');if(play('v:v_1',{v:.3,lp:900,pan:.7,d:.35}))VLOG.push('v_1')}note('계단 아래에서 겹친 목소리. "우산은 챙기셨나요?"',3.4)}
+function toast(t,dur){const l=$('loc');l.textContent=t||MAPS[S.m].name;l.classList.add('on');locT=dur||1.8}
+// 방 이름 알림과 따로 뜨는 짧은 줄. 할 일이 바뀔 때(소지품 창을 열지 않아도 알게)와 소리 자막에 쓴다. 놀이 화면에서만 보인다.
+// '할 일' 말고는 모두 소리 자막(그 방에서 지금 나는 소리)이라, 문을 지나 화면이 어두워지는 순간(warp) 지운다. 다음 복도까지 남아 엉뚱한 것을 가리키지 않게.
+let noteT=0,noteSnd=false,lastGoal=null;const NLOG=[];
+function note(t,dur=3.2,head){const n=$('note');n.textContent='';if(head){const b=document.createElement('b');b.textContent=head;n.append(b,' · ')}n.append(t);noteT=dur;noteSnd=head!=='할 일';n.classList.toggle('on',mode==='play'&&!S.hidden);NLOG.push((head?head+' · ':'')+t)}
+function dropSndNote(){if(noteSnd&&noteT>0){noteT=0;$('note').classList.remove('on')}}
+// 할 일이 바뀌었으면 한 번 알린다. 쫓기는 동안(규칙 3 알림이 따로 뜬다)과 숨어 있는 동안은 세지 않는다.
+function goalNote(){if(S.en.on||S.hidden)return;const g=goal();if(g!==lastGoal){if(lastGoal!==null)note(g,3.6,'할 일');lastGoal=g}}
+
+/* ---------- 손님(적) ---------- */
+const ewalk=c=>c==='.'||c===',';
+function bfs(m,sx,sy,gx,gy){
+ const W=m.w,H=m.h,s=sy*W+sx,g=gy*W+gx;if(s===g||gx<0||gy<0||gx>=W||gy>=H)return[];
+ const prev=new Int32Array(W*H).fill(-1);prev[s]=s;const q=[s];
+ for(let qi=0;qi<q.length;qi++){const c=q[qi];if(c===g)break;const cx=c%W,cy=(c/W)|0;
+  for(const [dx,dy] of DV){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const n=ny*W+nx;if(prev[n]!==-1||!ewalk(m.rows[ny][nx]))continue;prev[n]=c;q.push(n)}}
+ if(prev[g]===-1)return[];const p=[];let c=g;while(c!==s){p.unshift([c%W,(c/W)|0]);c=prev[c]}return p;
+}
+function rndFloor(m){for(let i=0;i<200;i++){const x=(Math.random()*m.w)|0,y=(Math.random()*m.h)|0;if(ewalk(at(m,x,y)))return[x,y]}return[1,2]}
+function relocate(){
+ const spots=DOORS.filter(d=>d.to===S.m).map(d=>[d.tx*16+8,d.ty*16+12]).filter(([x,y])=>Math.hypot(x-S.x,y-S.y)>80);
+ if(!spots.length)return;const [x,y]=spots[(Math.random()*spots.length)|0],e=S.en;
+ Object.assign(e,{m:S.m,x,y,mode:'wander',path:[],idle:.8,wait:0,see:0});sfx.door();toast('어디선가 문이 열렸다');after(1,()=>bark(.6,'g_b2'));
+}
+const SPOT_T=2.4;
+function updEnemy(dt){
+ const e=S.en;if(!e.on)return;
+ // 나타나기 0.6초 전에 문손잡이 소리와 물 밟는 소리가 먼저 난다. 문 칸에 보인 뒤 잠깐 멈춘다(아직 문 칸 가까이 있으면 1초).
+ if(e.follow){const f=e.follow;f.t-=dt;
+  if(!f.cue&&f.t<=.6&&f.m===S.m){f.cue=1;sfx.locked();sfx.wet(.5,(f.x-S.x)/120)}
+  if(f.t<=0){const near=f.m===S.m&&Math.hypot(f.x-S.x,f.y-S.y)<28;Object.assign(e,{m:f.m,x:f.x,y:f.y,follow:null,mode:'chase',path:[],idle:near?1:.45});if(e.m===S.m){sfx.door();sfx.sting();bark(1,pick(['g_b5','g_b4']))}}
+  return}
+ if(e.m!==S.m){e.reloc-=dt;if(e.reloc<=0){e.reloc=16+Math.random()*14;if(Math.random()<.55)relocate()}return}
+ if(e.idle>0){e.idle-=dt;return}
+ const m=MAPS[S.m],d=Math.hypot(S.x-e.x,S.y-e.y);
+ // 쫓는 동안 놓치는 것은 숨었을 때와 방을 옮겼을 때뿐이다. 같은 방에서 숨지 않고 서 있으면 멀어도 계속 쫓고,
+ // 찾거나 떠돌던 손님도 6.5칸 안에 들거나 숨지 않은 채 SPOT_T 초가 지나면 알아채고 쫓는다.
+ if(!S.hidden){
+  if(d<11){caught();return}
+  if(e.mode!=='chase'){e.see=(e.see||0)+dt;if(d<6.5*16||e.see>=SPOT_T){e.mode='chase';e.rt=0;e.vt=7;e.see=0;sfx.sting();sfx.gasp();bark(1,pick(['g_b5','g_b1']))}}
+ }else{e.see=0;if(e.mode==='chase'){e.mode='search';e.st=4.5;e.near=0;e.goal=[S.hidden.px,S.hidden.py];e.rt=0;bark(.8,'g_b2')}}
+ const ex=e.x>>4,ey=(e.y-4)>>4;e.rt-=dt;
+ if(e.mode==='chase'){if(e.rt<=0){e.path=bfs(m,ex,ey,S.x>>4,(S.y-4)>>4);e.rt=.35}}
+ else if(e.mode==='search'){e.st-=dt;if(e.rt<=0){e.path=bfs(m,ex,ey,e.goal[0],e.goal[1]);e.rt=1}if(!e.near&&S.hidden&&!e.path.length){e.near=1;bark(.9,'g_b3')}if(e.st<=0){e.mode='wander';e.path=[];e.wait=1;e.ht=6;hum(.05)}}
+ else if(!e.path.length){e.wait-=dt;if(e.wait<=0){const [gx,gy]=rndFloor(m);e.path=bfs(m,ex,ey,gx,gy);e.wait=1+Math.random()*2.5}}
+ const sp=(e.mode==='chase'?57:30)*dt;
+ if(e.path.length){const [tx,ty]=e.path[0],gx=tx*16+8,gy=ty*16+12,dx=gx-e.x,dy=gy-e.y,l=Math.hypot(dx,dy);
+  if(l<=sp){e.x=gx;e.y=gy;e.path.shift()}else{e.x+=dx/l*sp;e.y+=dy/l*sp}}
+ else if(e.mode==='chase'&&d>1){e.x+=(S.x-e.x)/d*sp*.8;e.y+=(S.y-e.y)/d*sp*.8}
+ wetT-=dt;if(wetT<=0){wetT=e.mode==='chase'?.42:.7;sfx.wet(clamp(1-d/200,.05,1),(e.x-S.x)/120)}
+ const vol=clamp(1-d/260,.25,1);
+ if(e.mode==='chase'){e.vt=(e.vt??7)-dt;if(e.vt<=0){e.vt=6+Math.random()*4;bark(vol,pick(['g_b1','g_b4','g_b6']))}}
+ else if(e.mode==='wander'){e.ht=(e.ht??8)-dt;if(e.ht<=0){e.ht=9+Math.random()*9;if(Math.random()<.5)hum(.05*vol);else bark(vol,pick(['g_b2','g_b1']))}}
+}
+
+/* ---------- 입력 ---------- */
+const held=[];
+// rep 은 키를 누르고 있어서 저절로 되풀이된 입력. 걷던 손 그대로 옷장에 들어가도 삐걱이지 않게, 숨은 동안에는 새로 누른 것만 센다.
+function press(k,rep){
+ if(['up','down','left','right'].includes(k)){if(!held.includes(k))held.push(k)}
+ if(mode==='msg'){
+  const n=pend?pend.opts.length:0,back=k==='left'||k==='up';
+  if(pend&&!typing&&(back||k==='right'||k==='down')){cIdx=cIdx<0?(back?n-1:0):(cIdx+(back?n-1:1))%n;markChoice();sfx.blip(760)}
+  else if(k==='a')advance();
+  else if(k==='b'){if(pend&&!typing){if(locked())return;if(cIdx>=0){cIdx=n-1;choose()}else nudge()}else advance()}
+ }else if(mode==='play'){
+  if(S.hidden&&S.en.on&&['up','down','left','right'].includes(k)){if(!rep)creakOut();return}
+  if(k==='a'){if(S.hidden){const e=S.en;S.hidden=null;S.hc=0;$('hidebar').hidden=true;sfx.creak(.45,1.2);sfx.cloth();if(e.on&&e.m===S.m&&!e.follow&&Math.hypot(e.x-S.x,e.y-S.y)<20)caught()}else interact()}
+  else if(k==='b'&&!S.hidden){if(S.en.on)return toast('지금은 꺼낼 틈이 없다',2);sfx.cloth();openInv()}
+ }else if(mode==='chap'){if((k==='a'||k==='b')&&!rep&&CHP&&CHP.t>.25)endChap()}
+ else if(mode==='outro'){if((k==='a'||k==='b')&&!rep&&OUT&&OUT.t>=SKIP_LOCK)outroDone(true)}
+ else if(mode==='inv'){if(k==='a'||k==='b'){sfx.cloth();$('inv').hidden=true;mode='play'}else if(k==='up'||k==='down')$('invS').scrollTop+=k==='up'?-48:48}
+ else if(mode==='pad'){
+  if(k==='left')padI=(padI+3)%4;else if(k==='right')padI=(padI+1)%4;
+  else if(k==='up')padD[padI]=(padD[padI]+1)%10;else if(k==='down')padD[padI]=(padD[padI]+9)%10;
+  else if(k==='a')return padDone(1);else if(k==='b')return padDone(0);
+  sfx.beep();drawPad();
+ }
+}
+function release(k){const i=held.indexOf(k);if(i>=0)held.splice(i,1)}
+const KM={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',KeyZ:'a',Space:'a',Enter:'a',KeyX:'b',Escape:'b'};
+// 조사 키(터치 A)를 누르고 있으면 0.4초 뒤부터 대사가 0.1초마다 저절로 넘어간다(update). 선택지에서는 멈추고, 고르는 것은 새로 눌러야 한다.
+// 키보드의 자동 되풀이 입력은 쓰지 않는다(놀이 화면에서 꾹 눌러도 조사가 되풀이되지 않게). 방향키 되풀이는 그대로.
+let aHeld=false,aRep=0;
+function holdA(on){aHeld=on;aRep=.4}
+addEventListener('keydown',ev=>{
+ // 제목 화면의 Enter: 단추에 있으면 그 단추, 이름 칸이면 새로 시작, 그 밖에는 저장이 있으면 이어서.
+ if(mode==='title'){if(ev.code==='Enter'&&ev.target.tagName!=='BUTTON'){ev.preventDefault();(ev.target.tagName!=='INPUT'&&!$('contRow').hidden?$('cont'):$('go')).click()}return}
+ if(ev.target.tagName==='BUTTON'&&(ev.code==='Enter'||ev.code==='Space')&&mode==='end')return;
+ const k=KM[ev.code];if(!k)return;ev.preventDefault();if(ev.repeat&&(k==='a'||k==='b'))return;if(k==='a')holdA(true);press(k,ev.repeat);
+});
+addEventListener('keyup',ev=>{const k=KM[ev.code];if(k)release(k);if(k==='a')aHeld=false});
+addEventListener('blur',()=>{held.length=0;aHeld=false});
+// 무대를 탭(클릭)하면 대사를 넘긴다. 선택지가 떠 있을 때, 숨어 있을 때, 소지품 창일 때는 받지 않는다. 10px 넘게 끌면 넘기지 않는다.
+let tapAt=null;
+$('stage').addEventListener('pointerdown',e=>{tapAt=e.target.closest('button,input')?null:[e.clientX,e.clientY]});
+$('stage').addEventListener('pointercancel',()=>{tapAt=null});
+$('stage').addEventListener('pointerup',e=>{const p=tapAt;tapAt=null;if(!p||e.target.closest('button,input')||Math.hypot(e.clientX-p[0],e.clientY-p[1])>=10)return;if(mode==='msg'&&!(pend&&!typing)){audio();advance()}else if(mode==='msg'&&pend&&!typing)nudge();else if(mode==='chap'&&CHP&&CHP.t>.25)endChap();else if(mode==='outro'&&OUT&&OUT.t>=SKIP_LOCK)outroDone(true)});
+// 십자키는 손가락을 떼지 않고 밀어도 방향이 바뀐다. 터치는 누른 단추에 저절로 붙잡히므로(포인터 캡처) 놓아 주고,
+// 손가락 밑의 단추를 좌표로 찾아 앞 방향은 놓고 새 방향을 누른다. 손가락마다(pointerId) 지금 누른 방향을 적어 둔다.
+const DPK={};
+function dpSet(id,k){const o=DPK[id];if(o===k)return;if(o)release(o);DPK[id]=k;if(k)press(k)}
+document.querySelectorAll('.dpad [data-k]').forEach(b=>{
+ const k=b.dataset.k;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();audio();if(b.hasPointerCapture&&b.hasPointerCapture(e.pointerId))b.releasePointerCapture(e.pointerId);dpSet(e.pointerId,k)});
+ b.addEventListener('pointerleave',e=>{if(DPK[e.pointerId]===k)dpSet(e.pointerId,null)});
+});
+document.querySelector('.dpad').addEventListener('pointermove',e=>{if(!(e.pointerId in DPK))return;const el=document.elementFromPoint(e.clientX,e.clientY),b=el&&el.closest('.dpad [data-k]');dpSet(e.pointerId,b?b.dataset.k:null)});
+['pointerup','pointercancel'].forEach(t=>addEventListener(t,e=>{if(e.pointerId in DPK){dpSet(e.pointerId,null);delete DPK[e.pointerId]}}));
+document.querySelectorAll('.ab [data-k]').forEach(b=>{
+ const k=b.dataset.k;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();audio();if(k==='a')holdA(true);press(k)});
+ ['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,()=>{release(k);if(k==='a')aHeld=false}));
+});
+
+/* ---------- 갱신 ---------- */
+// 대사, 소지품, 금고 화면이 떠 있어도 손님의 심장 소리와 물 밟는 소리, 화장실 물방울은 이어진다.
+// 금고 화면에서는 문 두드리는 소리가 점점 가깝고 크게 난다(소리뿐, 손님은 오지 않는다).
+function undertow(dt){
+ const e=S.en;
+ if(e.on){
+  if(e.m===S.m&&!e.follow){const d=Math.hypot(S.x-e.x,S.y-e.y);hbT-=dt;if(hbT<=0){hbT=.32+Math.min(d/16,9)*.09;sfx.beat(.65)}wetT-=dt;if(wetT<=0){wetT=.75;sfx.wet(clamp(1-d/200,.05,1)*.6,(e.x-S.x)/120)}}
+  else if(e.follow){hbT-=dt;if(hbT<=0){hbT=.8;sfx.beat(.4)}}
+ }
+ if(S.m==='bath'){dripT-=dt;if(dripT<=0){dripT=1.2+Math.random()*2.5;sfx.drip()}}
+ if(mode==='pad'){padT+=dt;padK-=dt;if(padK<=0){const c=clamp(padT/24,0,1);padK=4-c*1.5;sfx.knock(.35+c*.9,200+c*260)}}
+}
+// 이상 현상마다 귀로 먼저 오는 단서. 젖은 발자국은 끊긴 문 쪽에서 물 밟는 소리, 13 문패는 그 문 세 칸 안에 들면 노크 한 번,
+// 열세 단 계단은 계단 가까이에서 발소리 하나가 더. 빈 복도와 화분은 소리가 없다(빗소리는 건드리지 않는다).
+function hallCue(dt){
+ const a=S.an,tx=S.x/16-.5;
+ if(a.t==='steps'||a.t==='clash'){a.wt=(a.wt==null?1:a.wt)-dt;if(a.wt<=0){a.wt=2.5;sfx.wet(.3,((a.to==='bath'?7:DOORX[a.to])*16+8-S.x)/120)}}
+ else if((a.t==='twin'||a.t==='door13')&&!a.cue){if(Math.abs(tx-(a.t==='twin'?DOORX[a.to]:12))<=3){a.cue=1;sfx.knock(.8,220,.5)}}
+ else if(a.t==='stairs13'&&!a.cue&&S.x>19*16){a.cue=1;sfx.upstep()}
+ // 끊기지 않는 발자국은 발소리가 복도를 한 번 지나가고, 종 세 번은 들어서자마자 아래층에서(소리를 끈 폰 대비 자막도 한 줄),
+ // 그림자 둘은 떨어질 때까지 등 뒤에서 숨소리, 열린 13호 문은 네 칸 안에 들면 삐걱임과 물방울 한 번.
+ else if(a.t==='stepsby'&&!a.cue){a.wt=(a.wt==null?.5:a.wt)-dt;if(a.wt<=0){a.cue=1;sfx.pass()}}
+ else if(a.t==='bell3'&&!a.cue){a.wt=(a.wt==null?.6:a.wt)-dt;if(a.wt<=0){a.cue=1;sfx.farbell();note('아래층에서 종소리. 한 번, 두 번, 세 번.',3.6)}}
+ else if(a.t==='shadow'&&!a.done){a.wt=(a.wt==null?1.2:a.wt)-dt;if(a.wt<=0){a.wt=3.4;sfx.behind();if(!a.cap){a.cap=1;note('등 뒤에서 누가 숨을 쉰다.',3)}}}
+ else if(a.t==='ajar'&&!a.cue&&Math.abs(tx-12)<=4){a.cue=1;sfx.ajar()}
+ // 손전등 원뿔에 13 문패가 처음 들어오면 낮은 소리 한 번(폰처럼 숫자가 작은 화면에서도 신호가 가게)
+ if((a.t==='twin'||a.t==='door13')&&!a.lit&&S.P.light&&!S.hidden){
+  const dx=(a.t==='twin'?DOORX[a.to]:12)*16+8-S.x,dy=21-(S.y-9);let da=Math.atan2(dy,dx)-[Math.PI/2,Math.PI,0,-Math.PI/2][S.dir];da=Math.atan2(Math.sin(da),Math.cos(da));
+  if(Math.hypot(dx,dy)<100&&Math.abs(da)<.45){a.lit=1;sfx.plate()}}
+}
+function update(dt){
+ if(BKT>0){BKT-=dt;if(BKT<=0&&S&&S.hidden)hb(HBB)}
+ if(flash>0)flash=Math.max(0,flash-dt*3);
+ if(shake>0)shake-=dt;
+ if(ghostT>0)ghostT-=dt;
+ if(knockT>0)knockT-=dt;
+ if(S)updCut(dt);
+ if(locT>0){locT-=dt;if(locT<=0)$('loc').classList.remove('on')}
+ if(mode==='msg'&&typing){const b=shown|0;shown+=dt*tsp;if(!vox&&(shown|0)!==b&&(b%3===0))sfx.blip(BLIP[who]||520);if(shown>=full.length)finishType();else msgT.textContent=full.slice(0,shown|0)}
+ if(aHeld&&mode==='msg'&&!pend){aRep-=dt;if(aRep<=0){aRep=.1;advance()}}
+ if(mode==='fade'){fade+=dt*5*fdir;if(fdir>0&&fade>=1){fade=1;doWarp();fdir=-1}else if(fdir<0&&fade<=0){fade=0;fdir=0;mode='play';onEnter()}}
+ if(thunderT>0){thunderT-=dt;if(thunderT<=0)sfx.thunder()}
+ if(creakT>0)creakT-=dt;
+ if(bumpT>0)bumpT-=dt;
+ if(noteT>0&&mode==='play')noteT-=dt;
+ $('note').classList.toggle('on',noteT>0&&mode==='play'&&!!S&&!S.hidden);
+ if(S&&(mode==='msg'||mode==='inv'||mode==='pad'||mode==='fade'))undertow(dt);
+ if(mode==='chap')updChap(dt);
+ if(mode==='outro'&&OUT)updOutro(dt);
+ if(mode!=='play'||!S)return;
+ for(let i=TM.length-1;i>=0;i--){TM[i].t-=dt;if(TM[i].t<=0){const f=TM.splice(i,1)[0].fn;f()}}
+ if(mode!=='play')return;
+ goalNote();
+ if(powerT>0)powerT-=dt;
+ if(dip>0)dip-=dt;else if(S.P.power&&!S.day&&Math.random()<dt*.25)dip=.12+Math.random()*.2;
+ ltT-=dt;if(ltT<=0){ltT=22+Math.random()*25;flash=1;thunderT=.5+Math.random()*.8;if(S.m==='r12'&&S.P.light&&!S.day&&!S.F.win){S.F.win=1;ghostT=-1}}
+ if(S.F.ring){ringT-=dt;if(ringT<=0){ringT=2.6;sfx.ring(S.m==='lobby'?1:.25)}}
+ // 이동
+ const k=held[held.length-1];S.moving=false;
+ if(k&&!S.hidden){
+  const dir={down:0,left:1,right:2,up:3}[k];S.dir=dir;const [dx,dy]=DV[dir],sp=70*dt;
+  let nx=S.x+dx*sp,ny=S.y+dy*sp;
+  if(free(nx,ny)){S.x=nx;S.y=ny;S.moving=true}
+  else if(dx===0){const cx=(S.x>>4)*16+8,o=cx-S.x;if(Math.abs(o)<7&&o!==0&&free(S.x+Math.sign(o)*Math.min(Math.abs(o),sp),S.y)){S.x+=Math.sign(o)*Math.min(Math.abs(o),sp);S.moving=true}}
+  else{const cy=((S.y-4)>>4)*16+12,o=cy-S.y;if(Math.abs(o)<7&&o!==0&&free(S.x,S.y+Math.sign(o)*Math.min(Math.abs(o),sp))){S.y+=Math.sign(o)*Math.min(Math.abs(o),sp);S.moving=true}}
+  if(!S.moving)bump();
+  if(S.moving){stepT-=dt;if(stepT<=0){stepT=.3;sfx.step()}S.fr=(T*7|0)%4}
+  const d=doorAt(S.m,S.x>>4,S.y>>4);if(d&&!(d.lock&&d.lock())){warp(d);return}
+ }else S.fr=0;
+ updEnemy(dt);
+ // 시계가 가는 복도에서는 초침 소리가 난다
+ if(S.m==='hall'&&runs(S.an)){tickT-=dt;if(tickT<=0){tickT=.5;tone(1900,.03,'square',.06);if(!S.an.cap){S.an.cap=1;note('어디선가 째깍, 째깍',3)}}}
+ if(S.m==='hall'&&S.an&&!S.en.on)hallCue(dt);
+ // 그림자 둘. 방향키를 놓고 서 있으면 0.4초에 하나씩 열셋까지 세고(작은 소리), 다 세면 둘째 그림자가 떨어져 나간다. 방향키를 누르면 처음부터.
+ if(S.m==='hall'&&S.an&&S.an.t==='shadow'&&!S.an.done&&!S.en.on){const a=S.an;
+  if(held.length)a.p=0;
+  else{const b=((a.p||0)*13)|0;a.p=Math.min(1,(a.p||0)+dt/SHADOW_T);const n=(a.p*13)|0;if(n!==b&&n<13){tone(260,.05,'sine',.025);if(n>=1)note(NUM[n-1]+'…',.9)}if(a.p>=1){a.done=1;tone(330,.5,'sine',.03,-90);note('열셋.',1.2);toast('그림자 하나가 떨어져 나갔다',2.4)}}}
+ // 규칙 3. 옷장 안에서 열셋까지 세면 손님이 떠난다. 손님이 문 바로 앞(24px 안)에 서 있는 동안은 세지 못한다.
+ if(S.hidden&&S.en.on){const g=S.en,near=g.m===S.m&&!g.follow&&Math.hypot(g.x-S.x,g.y-S.y)<24;
+  if(near){if(!S.hold){S.hold=1;hb('…문 바로 앞에 서 있다')}}
+  else{if(S.hold){S.hold=0;const n=S.hc|0;hb(n>=1?NUM[n-1]+'…':null)}
+   const b=S.hc|0;S.hc+=dt;const n=S.hc|0;if(n!==b&&n>=1&&n<=13){hb(NUM[n-1]+(n<13?'…':'.'));tone(260,.05,'sine',.03)}if(S.hc>=13.6)guestGone()}}
+ // 심장 소리. 문 너머로 따라오는 동안에는 나타날 때가 다가올수록 빨라진다.
+ const e=S.en;let danger=0;
+ if(e.on&&e.m===S.m&&!e.follow){const dd=Math.hypot(S.x-e.x,S.y-e.y)/16;if(dd<9){danger=1-dd/9;hbT-=dt;if(hbT<=0){hbT=.32+dd*.09;sfx.beat(.5+danger*.5)}}
+  if(!S.hidden){const [cx,cy]=cam(),sx=e.x-cx,sy=e.y-cy;if(sx>-10&&sx<VW+10&&sy>0&&sy<VH+32)GSEEN+=dt}}
+ else if(e.on&&e.follow&&e.follow.m===S.m){danger=clamp(1-e.follow.t/2.4,.1,.6);hbT-=dt;if(hbT<=0){hbT=.35+(1-danger)*.7;sfx.beat(.35+danger*.4)}}
+ $('vig').style.opacity=(danger*.85).toFixed(2);
+ // 숨어 있을 때 숨소리
+ if(S.hidden){brT-=dt;if(brT<=0){const fast=danger>.3;breath(true,fast?.09:.06);after(fast?.45:.9,()=>breath(false,fast?.07:.05));brT=fast?1.1:2.6}}
+ // 배경 소리: 빗소리 크기, 형광등 웅웅, 낮은 울림, 추격 박동, 물방울, 가끔 나는 집 소리
+ const m=MAPS[S.m],chasing=e.on&&e.m===S.m&&!e.follow&&e.mode==='chase';
+ setG(RG,(S.hidden?.025:({r12:.075,r14:.075,lobby:.065,hall:.045,bath:.025,r11:.05,r13:.03})[S.m])*(S.day?.6:1));
+ setG(BZ,S.P.power&&!S.day&&!m.red&&dip<=0?.01:0);
+ setG(DR,m.red?.09:chasing?.07:.025);
+ if(chasing){cpT-=dt;if(cpT<=0){cpT=.46;tone(46,.3,'sawtooth',.06,-8);if(Math.random()<.18)sfx.screech()}}
+ if(S.m==='bath'){dripT-=dt;if(dripT<=0){dripT=1.2+Math.random()*2.5;sfx.drip()}}
+ ambT-=dt;if(ambT<=0){ambT=16+Math.random()*22;const r=Math.random();
+  if(r<.28)sfx.creak(.2,.6+Math.random()*.3);
+  else if(r<.48){for(let i=0;i<4;i++)play(pick(STEPS),{v:.12,r:.6,lp:380,d:i*.55})}
+  else if(r<.62)sfx.farDoor();
+  else if(r<.78)whisper(1.2,.035);
+  else if(r<.9)whisper(1.8,.05);
+  else sfx.knock();}
+}
+
+/* ---------- 그리기 ---------- */
+// 도트는 320×240 그대로다. 타일과 사람은 한 번만 찍어 작은 캔버스에 담아 두고(bake) 옮겨 그린다.
+// 나뭇결과 얼룩은 자리로 정한 수(hs)로 흩뿌린다. Math.random 은 쓰지 않는다(놀이 쪽 난수 차례가 밀리지 않게).
+function R(c,x,y,w,h){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+const hs=(x,y,s=0)=>{let n=(Math.imul(x+7,374761393)+Math.imul(y+3,668265263)+Math.imul(s+1,1274126177))|0;n=Math.imul(n^n>>>13,1103515245);n=Math.imul(n^n>>>15,741103597);return((n^n>>>16)>>>0)/4294967296};
+const TC={};
+function bake(key,w,h,fn){let c=TC[key];if(!c){c=TC[key]=document.createElement('canvas');c.width=w;c.height=h;const keep=ctx;ctx=c.getContext('2d');try{fn()}finally{ctx=keep}}return c}
+// 글자로 적은 도트 한 장. 한 글자가 한 점이고 '.' 은 비운다.
+const spr=(key,rows,pal)=>bake(key,rows[0].length,rows.length,()=>rows.forEach((r,y)=>{for(let x=0;x<r.length;x++)if(r[x]!=='.')R(pal[r[x]],x,y,1,1)}));
+const flip=rows=>rows.map(r=>[...r].reverse().join(''));
+// 색을 밝게(f>1, 흰 쪽으로) 또는 어둡게(f<1)
+const shade=(h,f)=>'#'+[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16);return Math.round(f>1?v+(255-v)*(f-1):v*f).toString(16).padStart(2,'0')}).join('');
+// 가는 시계의 긴바늘. 0.5초마다 45도씩 돈다(가운데 점에서 뻗는 점들).
+const CLH=[[[0,-1],[0,-2],[0,-3]],[[1,-1],[2,-2]],[[1,0],[2,0],[3,0]],[[1,1],[2,2]],[[0,1],[0,2]],[[-1,1],[-2,2]],[[-1,0],[-2,0]],[[-1,-1],[-2,-2]]];
+let MK=null,ZW=null;
+const DIG={'1':'010110010010111','2':'111001111100111','3':'111001111001111','4':'101101111001001'};
+function num(s,X,Y,c){[...s].forEach((ch,i)=>{const b=DIG[ch];for(let p=0;p<15;p++)if(b[p]==='1')R(c,X+i*4+p%3,Y+(p/3|0),1,1)})}
+
+/* 바닥 */
+// 나무 색(어두운 쪽부터), 13호실의 붉은 나무 색
+const WD=['#1a100b','#2c1b12','#432a1b','#5b3b27','#785136','#9b6e49'],RW=['#170809','#280f10','#391716','#4a1f1c','#5d2923','#74372c'];
+// 긴 널마루. 널마다 색이 조금씩 다르고, 이음매와 못과 결이 이어진다(지도 자리로 정해 타일 사이가 끊기지 않는다).
+function plank(tx,ty,P){
+ for(let i=0;i<4;i++){const r=ty*4+i,y=i*4,off=(hs(1,r)*52)|0;
+  for(let x=0;x<16;x++){const g=tx*16+x+off,seg=(g/52)|0,k=hs(seg,r,2),b=k<.34?2:3,j=g%52;
+   R(P[b],x,y,1,4);R(P[hs(g>>2,r,3)<.6?b+1:b],x,y,1,1);
+   if(hs(g>>3,r,4)<.3)R('rgba(26,16,11,.34)',x,y+1,1,1);if(hs((g+3)>>3,r,5)<.26)R('rgba(26,16,11,.26)',x,y+2,1,1);if(hs(g>>1,r,6)<.05)R('rgba(155,110,73,.4)',x,y+2,1,1);
+   R(P[0],x,y+3,1,1);if(j===0){R(P[0],x,y,1,4)}else if(j===2||j===49)R(P[0],x,y+1,1,1)}}
+}
+// 다다미. 두 칸이 한 장이고 줄마다 반 장씩 어긋난다. 긴 가장자리에는 남색 천 테두리(금빛 무늬)를 두른다.
+function tatami(tx,ty){
+ for(let y=0;y<16;y++)for(let x=0;x<16;x++){const g=tx*16+x,h=ty*16+y,t=hs(g>>1,h,8);R(h%2?(t<.2?'#6d6540':'#776f47'):(t>.82?'#8d8558':'#827a4e'),x,y,1,1);if(g%4===3)R('rgba(50,44,22,.28)',x,y,1,1)}
+ R('#252a22',0,0,16,1);R('#33402f',0,1,16,1);R('#252a22',0,15,16,1);R('#2c382a',0,14,16,1);for(let x=2;x<16;x+=4){R('#8f7b3e',x,1,1,1);R('#6e5f33',x,14,1,1)}
+ if((tx+ty)%2)R('#3a3522',0,2,1,12);if(hs(tx,ty,9)<.22)for(let i=0;i<26;i++)R('rgba(58,46,24,.3)',3+((hs(i,tx,10)+hs(i,ty,24))*5|0),4+((hs(tx,i,25)+hs(ty,i,26))*4|0),1,1);
+}
+// 1층의 돌바닥. 짙은 청회색과 밤색 돌이 번갈아 놓이고 모서리가 닳아 있다.
+function stone(tx,ty){
+ for(let i=0;i<4;i++){const X=(i%2)*8,Y=(i>>1)*8,gx=tx*2+i%2,gy=ty*2+(i>>1),o=(gx+gy)%2===0,n=hs(gx,gy,11),b=o?(n<.5?'#33393b':'#2d3436'):(n<.5?'#4b382c':'#433127');
+  R(b,X,Y,8,8);R(shade(b,1.13),X,Y,7,1);R(shade(b,1.08),X,Y,1,7);R(shade(b,.62),X,Y+7,8,1);R(shade(b,.7),X+7,Y,1,8);
+  for(let k=0;k<5;k++)R(shade(b,hs(gx*9+k,gy,12)<.5?.84:1.07),X+1+((hs(gx,gy,13+k)*6)|0),Y+1+((hs(gy,gx,19+k)*6)|0),1,1);
+  if(n>.95){R(shade(b,.6),X+2,Y+2,1,2);R(shade(b,.6),X+3,Y+4,2,1);R(shade(b,.6),X+5,Y+5,1,1)}}
+}
+function tile8(tx,ty){
+ for(let i=0;i<4;i++){const X=(i%2)*8,Y=(i>>1)*8,n=hs(tx*2+i%2,ty*2+(i>>1),21),b=n<.18?'#4d5f5c':n<.6?'#5a6e6a':'#657a75';
+  R('#323e3c',X,Y,8,8);R(b,X+1,Y+1,7,7);R(shade(b,1.18),X+1,Y+1,6,1);R(shade(b,1.1),X+1,Y+2,1,4);R(shade(b,.8),X+1,Y+7,7,1);if(n>.96){R('#3b4a47',X+3,Y+3,2,1);R('#3b4a47',X+4,Y+4,1,2)}}
+ if(hs(tx,ty,23)<.4){R('rgba(170,205,210,.16)',3,9,9,4);R('rgba(200,225,230,.2)',5,10,4,1)}
+}
+// 벽과 물건 밑에 고이는 그늘
+function ao(m,tx,ty){
+ const w=c=>'#NKQMFdSO'.includes(c),K=a=>`rgba(4,3,8,${a})`;
+ if(w(at(m,tx,ty-1))){R(K(.5),0,0,16,1);R(K(.36),0,1,16,1);R(K(.22),0,2,16,2);R(K(.1),0,4,16,2)}
+ if(w(at(m,tx-1,ty))){R(K(.34),0,0,1,16);R(K(.18),1,0,2,16)}if(w(at(m,tx+1,ty))){R(K(.34),15,0,1,16);R(K(.18),13,0,2,16)}
+ if('WLX'.includes(at(m,tx-1,ty)))R(K(.2),0,0,2,16);if('CHDTAG'.includes(at(m,tx,ty-1)))R(K(.3),0,0,16,2);
+}
+function floor(m,X,Y,tx,ty){
+ ctx.drawImage(bake(`f${m.k}${tx},${ty}`,16,16,()=>{
+  if(m.floor==='tile')tile8(tx,ty);else if(m.floor==='check')stone(tx,ty);else if(m.floor==='red'){plank(tx,ty,RW);if(hs(tx,ty,31)<.45){R('rgba(6,2,4,.4)',2,6,11,5);R('rgba(150,90,90,.12)',4,7,5,1)}}else if(m.k==='hall')plank(tx,ty,WD);else tatami(tx,ty);
+  // 1층 정문 앞 발판
+  if(m.k==='lobby'&&ty===6&&(tx===7||tx===8)){const a=tx===7?2:0,w=14;R('#1c2420',a,5,w,11);R('#2f3d34',a,6,w,9);for(let i=0;i<w;i+=2)R(i%4?'#3b4c40':'#27332b',a+i,7,1,7);R('#8f7b3e',a,7,w,1);R('#6e5f33',a,13,w,1)}
+  ao(m,tx,ty)}),X,Y);
+}
+
+/* 벽 */
+// 위에서부터 들보, 흙벽, 나무 허리판, 걸레받이. 칸마다 얼룩과 기둥이 다르다.
+function wallFace(X,Y,red,tx=0,mk=''){
+ ctx.drawImage(bake(`w${red?1:0}${mk}${tx}`,16,16,()=>{
+  const P=red?RW:WD,pl=red?['#4a2322','#42201f','#371918']:['#6d5f4c','#645744','#564a3a'];
+  for(let y=3;y<10;y++)for(let x=0;x<16;x++){const n=hs(tx*16+x,y,41);R(pl[n<.16?2:n<.62?1:0],x,y,1,1)}
+  if(hs(tx,2,42)<.45){const q=(hs(tx,3,43)*9)|0;R(red?'rgba(20,4,6,.4)':'rgba(48,42,34,.5)',q,3,3,4);R(red?'rgba(20,4,6,.3)':'rgba(48,42,34,.35)',q+1,7,1,2)}
+  R(P[0],0,0,16,3);R(P[2],0,0,16,2);R(P[3],0,0,16,1);R('rgba(5,3,6,.35)',0,3,16,1);
+  R(P[1],0,10,16,6);R(P[4],0,10,16,1);for(let x=0;x<16;x++){const b=(tx*16+x)%4;if(b===0)R(P[0],x,11,1,3);else if(b===1)R(P[3],x,11,1,3);else R(P[2],x,11,1,3)}R(P[0],0,14,16,2);R(P[2],0,14,16,1);
+  if(mk&&tx%3===0){R(P[0],0,2,4,12);R(P[2],0,2,3,12);R(P[3],0,2,1,12)}
+ }),X,Y);
+}
+// 벽 윗면. 방 쪽 모서리에 나무 틀이 보인다.
+function wallTop(X,Y,m,tx,ty){
+ const o=(x,y)=>{const c=at(m,x,y);return x>=0&&y>=0&&x<m.w&&y<m.h&&c!=='#'&&!'NKQMFdO'.includes(c)};
+ const L=o(tx-1,ty),Rr=o(tx+1,ty),U=o(tx,ty-1);
+ ctx.drawImage(bake(`t${m.red?1:0}${m.k}${tx},${ty}`,16,16,()=>{const P=m.red?RW:WD;
+  R(m.red?'#0d0506':'#0d0c12',0,0,16,16);for(let i=0;i<9;i++)R(m.red?'#16090a':'#14131b',(hs(tx,ty,50+i)*15)|0,(hs(ty,tx,60+i)*16)|0,2,1);
+  if(U){R(P[3],0,0,16,1);R(P[2],0,1,16,2);R(P[0],0,3,16,1);R('rgba(0,0,0,.3)',0,4,16,2)}
+  if(L){R(P[2],0,0,3,16);R(P[3],0,0,1,16);R(P[0],3,0,1,16)}if(Rr){R(P[2],13,0,3,16);R(P[3],15,0,1,16);R(P[0],12,0,1,16)}
+ }),X,Y);
+}
+// 복도 벽의 창살 창(놀이에는 쓰지 않는 그림). 밤비가 비치고 창살 사이로 푸른빛이 든다.
+const HWIN=[5,14,15,20];
+function latticeWin(X,Y,w,h,day,key,seed){
+ ctx.drawImage(bake(`n${key}${day?1:0}${flash>.3?2:0}`,w,h,()=>{const lt=flash>.3;R(WD[0],0,0,w,h);R(WD[3],0,0,w,1);R(WD[2],0,h-1,w,1);R(WD[2],0,0,1,h);R(WD[2],w-1,0,1,h);
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const n=hs(x+seed,y,71),t=y/h;R(lt?(n<.4?'#9fb4c8':'#b6c8d8'):day?(n<.35?'#7e8f98':n<.8?'#8b9ca4':'#9babb1'):t<.45?(n<.5?'#1a3350':'#21405f'):(n<.5?'#12263d':'#183049'),x,y,1,1)}
+  for(let x=4;x<w-1;x+=4)R(WD[1],x,1,1,h-2);R(WD[1],1,(h/2)|0,w-2,1)}),X,Y);
+ for(let i=0;i<(w>12?4:3);i++){const ry=((T*44+i*13+seed*7)%(h-4))|0;R(day?'#c4d0d4':'#4f7396',X+2+((i*5+seed)%(w-4)),Y+1+ry,1,2)}
+}
+// 벽등(놋쇠 갓). 불은 어둠을 덮은 뒤에 켠다(lamps)
+const SCN={hall:[[4,1],[13,1],[19,1]],r12:[[5,1]],r11:[[5,1]],r14:[[5,1]],lobby:[[7,1],[11,1]],bath:[[5,0]]};
+function sconce(X,Y){ctx.drawImage(bake('sc',16,16,()=>{R('#3a2a12',7,2,2,2);R('#8a6426',5,3,6,1);R('#b58a3a',4,4,8,1);R('#7d5a22',3,5,10,1);R('#4a3414',3,6,10,1);R('#6a6048',6,7,4,2);R('#4a4434',7,9,2,1)}),X,Y)}
+
+/* 문 */
+// 여닫는 나무문. 위 칸은 문패 자리, 아래 칸은 파인 널, 오른쪽에 둥근 놋쇠 손잡이.
+function woodDoor(X,Y,kind){
+ ctx.drawImage(bake('d'+kind,16,16,()=>{const P=kind==='red'?['#1d0909','#331010','#481818','#5a1f1f','#6d2a27','#83362f']:kind==='old'?['#120c09','#20160f','#2f221a','#3a2a20','#4a372a','#5d4736']:WD;
+  R(P[0],1,0,14,16);R(P[4],1,0,14,1);R(P[3],1,1,1,15);R(P[1],14,1,1,15);R(P[3],2,1,12,15);
+  for(let x=2;x<14;x++)for(let y=1;y<16;y++)if(hs(x,y>>1,81)<.22)R(P[2],x,y,1,1);
+  R(P[1],3,2,10,8);R(P[2],4,3,9,7);R(P[1],3,11,10,4);R(P[2],4,12,9,3);R(P[4],4,14,9,1);R(P[4],3,10,10,1);
+  R(P[0],2,15,12,1);R('#6e4f1c',11,10,2,2);R('#e2b75c',11,10,1,1)}),X,Y);
+}
+// 복도 문패. 13 은 빨간 숫자(빨강은 13에만). 셋째 밤 전에 13으로 바뀐 문패(12번 칸 말고)는 숫자 말고도 다르다:
+// 오른쪽 반이 한 점 처지고, 아래로 젖은 줄이 흐른다. 바탕색은 그대로, 빛나게 하지는 않는다.
+function drawPlate(tx,X,Y){
+ const pl=plate(tx);if(!pl)return;const x13=tx===12,tw=pl==='13'&&!x13&&S.night<3&&!S.day,bg=x13&&pl==='13'?'#8a8070':'#cbbd9b',ink=pl==='13'?'#d0392f':'#1b1512';
+ if(!tw){R(bg,X+4,Y+2,9,7);R(shade(bg,.78),X+4,Y+8,9,1);R(shade(bg,.62),X+4,Y+2,1,1);R(shade(bg,.62),X+12,Y+2,1,1);num(pl,X+5,Y+3,ink);return}
+ R(bg,X+4,Y+2,4,7);R(bg,X+8,Y+3,5,7);num('1',X+5,Y+3,ink);num('3',X+9,Y+4,ink);R('#3d5a72',X+12,Y+10,1,4);R('#33495c',X+12,Y+14,1,1);
+}
+// 복도 벽시계. 가는 시계는 긴바늘이 0.5초마다 45도씩 돌고, 추가 좌우로 흔들린다.
+function drawClock(X,Y,run){
+ ctx.drawImage(bake('clk',16,16,()=>{R(WD[0],3,0,10,14);R(WD[3],4,0,8,1);R(WD[2],4,1,8,12);R(WD[4],4,1,1,12);R(WD[1],5,8,6,4);R('#cbbd9b',5,2,6,6);R('#a99a78',5,7,6,1);R('#a99a78',10,2,1,6);R('#0c0806',5,9,6,3);R(WD[3],5,13,6,1)}),X,Y);
+ if(!run){R('#111',X+7,Y+3,1,3);R('#111',X+7,Y+5,2,1);R('#a37c30',X+7,Y+9,2,2);return}
+ R('#111',X+7,Y+5,2,1);CLH[(T*2|0)%8].forEach(([a,b])=>R('#111',X+7+a,Y+5+b,1,1));
+ const o=Math.round(Math.sin(T*Math.PI*2)*2);R('#6b552c',X+7+Math.sign(o)*(Math.abs(o)>1?1:0),Y+8,2,1);R('#a37c30',X+7+o,Y+9,2,2);
+}
+
+/* 세간 */
+const OBJ={
+ desk:()=>{R('rgba(4,3,8,.4)',1,14,15,2);R(WD[0],1,11,3,5);R(WD[0],12,11,3,5);R(WD[2],1,11,2,4);R(WD[2],12,11,2,4);R(WD[1],0,8,16,5);R(WD[3],1,9,14,3);R(WD[2],1,11,14,1);R('#c8a45a',7,10,2,1);R('#5d4520',7,11,2,1);
+  R(WD[4],0,1,16,7);R(WD[5],0,1,16,1);for(let x=0;x<16;x++)for(let y=2;y<8;y++)if(hs(x>>1,y,91)<.24)R(WD[3],x,y,1,1);R(WD[2],0,8,16,1)},
+ // 책상 위: 갓 달린 등과 물 자국
+ table:()=>{R('rgba(4,3,8,.4)',1,14,14,2);R(WD[0],2,10,3,5);R(WD[0],11,10,3,5);R(WD[2],2,10,2,4);R(WD[2],11,10,2,4);R(WD[1],0,9,16,2);R(WD[4],0,3,16,6);R(WD[5],0,3,16,1);R(WD[5],0,3,1,6);for(let x=1;x<16;x++)for(let y=4;y<9;y++)if(hs(x>>1,y,92)<.22)R(WD[3],x,y,1,1);R(WD[2],0,9,16,1)},
+ cup:()=>{R('#3f5a54',5,4,5,4);R('#6f918a',5,4,5,1);R('#2a3f3b',6,5,3,1);R('#8fb0a8',5,5,1,2);R('rgba(4,3,8,.3)',5,8,6,1)},
+ book:()=>{R('#5c2024',3,3,10,6);R('#7a2a2a',3,3,10,1);R('#ddd6c4',4,3,4,5);R('#cfc6b0',8,3,4,5);R('#a89c82',8,3,1,5);for(let i=0;i<3;i++){R('#8d8470',5,4+i,2,1);R('#8d8470',9,4+i,2,1)}},
+ cups:()=>{[[3,4],[9,4]].forEach(([x,y],i)=>{R('#b9b2a0',x,y,4,4);R('#ddd6c4',x,y,4,1);R(i?'#5a4632':'#2b2320',x+1,y+1,2,1);R('#8f8878',x+3,y+1,1,3)})},
+ bedTop:()=>{R('rgba(4,3,8,.35)',0,2,16,14);R(WD[1],1,0,14,16);R(WD[3],1,0,14,2);R(WD[4],1,0,14,1);R('#b9b3a4',2,2,12,14);R('#d9d3c4',3,3,10,6);R('#efe9da',3,3,10,1);R('#efe9da',3,4,1,4);R('#aaa391',4,8,9,1);R('#c3bcab',7,5,3,1);R('#cfc9ba',2,10,12,6);R('#e2dccd',2,10,12,1);R('#a9a292',5,12,4,1);R('#a9a292',9,14,3,1)},
+ bedLow:c=>{const [a,b,d]=c;R('rgba(4,3,8,.35)',0,0,16,16);R(WD[1],1,0,14,16);R(b,2,0,12,13);R('#e2dccd',2,0,12,2);R('#b9b3a4',2,2,12,1);for(let y=3;y<13;y++)for(let x=2;x<14;x++){const q=(x+y)%6===0||(x-y+60)%6===0;if(q)R(a,x,y,1,1);if(hs(x,y,94)<.1)R(d,x,y,1,1)}R(d,2,12,12,1);R(a,3,4,1,7);R(d,12,4,2,8);R(WD[2],1,13,14,2);R(WD[4],1,13,14,1);R(WD[0],1,15,14,1)},
+ // 말라 죽은 고무나무. 가지에 갈색 잎 몇 장만 매달려 있다
+ plant:()=>{R('rgba(4,3,8,.4)',3,14,11,2);R('#3f2415',4,10,9,5);R('#6d4127',4,10,8,4);R('#8c5a38',4,10,8,1);R('#8c5a38',5,11,1,3);R('#4d2d1b',10,11,2,3);R('#2a160c',3,9,11,2);R('#7a4b2d',3,9,10,1);R('#1c120c',5,9,6,1);
+  ['.......s........','..b....s..s.....','..bs...s..s..b..','...s.b.ss.s.sb..','.b..s.s.ss..s...','.bb..s..s..s.b..','..b..ss.ss.s.bb.','......s.sss...b.','.......sss......'].forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='.')R({s:x%3?'#5a4430':'#46331f',b:y%2?'#7a5b34':'#614627'}[c],x,y,1,1)}))},
+ // 놋쇠 장식이 박힌 옷장. 문짝 둘에 파인 널, 위에는 덧대인 판
+ ward:P=>{R('rgba(4,3,8,.45)',1,26,15,2);R(P[0],1,1,14,26);R(P[4],0,0,16,2);R(P[5],0,0,16,1);R(P[1],1,2,14,1);R(P[3],2,3,6,22);R(P[3],8,3,6,22);
+  for(let x=2;x<14;x++)for(let y=3;y<25;y++)if(hs(x,y>>2,95)<.2)R(P[2],x,y,1,1);
+  [[3,5],[9,5],[3,14],[9,14]].forEach(([x,y])=>{R(P[1],x,y,4,7);R(P[2],x+1,y+1,3,6);R(P[4],x+1,y+6,3,1)});R(P[0],7,3,2,22);R(P[4],2,3,1,22);R('#7d5a22',5,12,2,3);R('#e2b75c',5,12,1,2);R('#7d5a22',9,12,2,3);R('#e2b75c',9,12,1,2);
+  R('#8a6426',2,3,2,1);R('#8a6426',12,3,2,1);R('#8a6426',2,24,2,1);R('#8a6426',12,24,2,1);R(P[2],1,25,14,2);R(P[0],2,27,2,1);R(P[0],12,27,2,1)},
+ stall:()=>{R('rgba(4,3,8,.4)',1,24,15,2);R('#4e5753',1,0,14,25);R('#8d9893',2,1,12,23);R('#a6b0ab',2,1,12,1);R('#a6b0ab',2,1,1,23);R('#737d79',13,2,1,22);R('#7b8681',4,4,8,8);R('#96a19c',5,5,7,7);R('#7b8681',4,14,8,8);R('#96a19c',5,15,7,7);R('#b58a3a',11,12,2,2);R('#3a413e',2,23,12,1);R('rgba(60,74,66,.5)',3,18,2,5);R('rgba(60,74,66,.4)',9,20,3,3)},
+ counter:x=>{R('rgba(4,3,8,.4)',0,15,16,1);R(WD[1],0,6,16,10);for(let i=0;i<16;i++){const b=(x*16+i)%8;R(b===0?WD[0]:b===1?WD[4]:b===7?WD[1]:WD[3],i,7,1,7);if(hs(x*16+i,3,96)<.25)R(WD[2],i,8+((hs(i,x,97)*5)|0),1,2)}R(WD[4],0,13,16,1);R(WD[0],0,14,16,2);
+  R(WD[4],0,1,16,5);R(WD[5],0,1,16,1);R('#b98a5c',0,1,16,1);for(let i=0;i<16;i++)if(hs((x*16+i)>>1,2,98)<.35)R(WD[3],i,2+((hs(i,x,99)*3)|0),1,1);R(WD[1],0,6,16,1);R('rgba(255,214,150,.14)',2,2,9,1)},
+ // 카운터 끝의 작은 종이 등
+ andon:on=>{R(WD[0],0,0,6,10);R(WD[3],0,0,6,1);R(on?'#ffe2a0':'#a79a7e',1,1,4,7);R(on?'#fff6d8':'#b9ad92',2,3,2,3);R(on?'#e0a850':'#887c64',1,1,4,1);R(WD[2],3,1,1,7);R(WD[2],1,5,4,1);R(WD[2],0,8,6,1)},
+ ledger:()=>{R('rgba(4,3,8,.35)',2,5,13,1);R('#4e1f22',1,0,14,5);R('#efe8d6',2,0,6,4);R('#e0d8c3',8,0,6,4);R('#b3a88c',8,0,1,4);for(let i=0;i<5;i++){R('#7d745f',3+i,1,1,i%2?2:3-0);R('#7d745f',9+i,1,1,i%2?3-0:2)}R('#b58a3a',7,4,2,2)},
+ bell:()=>{R('#17120e',5,4,7,1);R('#6e4f1c',5,3,7,1);R('#c8942e',5,2,6,1);R('#f0c65c',6,1,4,1);R('#c8942e',6,1,1,2);R('#fff0b8',7,1,1,1);R('#e2b75c',8,0,1,1)},
+ phone:()=>{R('rgba(4,3,8,.35)',3,6,11,1);R('#0c0c10',4,1,9,5);R('#1d1d25',4,1,9,1);R('#2c2c37',5,2,7,1);R('#8f8a7a',7,2,3,3);R('#1d1d25',8,3,1,1)},
+ hand:()=>{R('#0c0c10',0,0,11,2);R('#33333f',1,0,8,1);R('#0c0c10',0,1,3,2);R('#0c0c10',8,1,3,2)},
+ sofa:x=>{const l=x===12;R('rgba(4,3,8,.4)',0,14,16,2);R('#241119',0,1,16,14);R('#452433',0,1,16,5);R('#5d3145',0,1,16,1);R('#5d3145',0,6,16,6);R('#7a4259',0,6,16,2);for(let i=0;i<16;i++)if((i+x*16)%5===2)R('#321a26',i,2,1,3);R('#321a26',l?15:0,6,1,6);R('#3a1d2a',0,12,16,2);if(l){R('#452433',0,3,3,11);R('#7a4259',0,3,3,1)}else{R('#452433',13,3,3,11);R('#7a4259',13,3,3,1)}R('#17100d',l?1:13,14,2,2);R('#93566e',5,7,4,1)},
+ safe:()=>{R('rgba(4,3,8,.45)',1,14,15,2);R('#17181c',1,0,14,15);R('#3c4048',2,1,12,13);R('#555a64',2,1,12,1);R('#555a64',2,1,1,12);R('#2b2e35',3,3,9,10);R('#484d57',4,4,7,8);R('#9aa0aa',6,6,4,4);R('#c8cdd6',6,6,2,1);R('#33363d',7,7,2,2);R('#777d88',5,8,1,1);R('#777d88',10,7,1,1);R('#0a0b0d',3,14,2,1);R('#0a0b0d',11,14,2,1)},
+ // 우산꽂이. 접힌 검은 우산이 빽빽하고 구부러진 손잡이마다 물이 맺혔다
+ umbs:yl=>{R('rgba(4,3,8,.5)',1,15,15,2);[[2,3,0],[5,1,1],[8,2,0],[11,0,1]].forEach(([x,y,k],i)=>{const y3=yl&&i===3,c=y3?'#d6a42e':k?'#1a1922':'#121118',l=y3?'#f2cb5e':'#3a3848',h=y3?'#f2cb5e':'#4a3a26';
+   R(c,x,y+5,3,8);R(l,x,y+5,1,7);R('#08070a',x+2,y+7,1,6);R(h,x+1,y+1,1,4);R(h,x+1,y,2,1);R(h,x+3,y+1,1,2);R('#8a6426',x,y+4,3,1);R('#7f97b0',x+(i%2),y+8,1,1)});
+  R(WD[0],1,11,14,6);R(WD[2],2,12,12,4);R(WD[4],1,11,14,1);for(let x=4;x<14;x+=3)R(WD[0],x,12,1,4);R('#243240',4,17,7,1)},
+ stand:n=>{for(let i=0;i<n;i++){const x=(i%5),y=(i*3)%4,nw=n>12&&i===12;R(nw?'#2a3340':'#121118',x+(nw?1:0),2+y-(nw?2:0),1,8);R(nw?'#5d7290':'#3a3848',x+(nw?1:0),1+y-(nw?2:0),2,1);if(!nw&&i%2===0)R('#cfc6b4',x+1,4+y,1,1)}R(WD[0],0,9,7,7);R(WD[2],0,10,6,5);R(WD[4],0,9,6,1);R(WD[0],2,11,1,4);R(WD[0],4,11,1,4)},
+ fuse:()=>{R('#1d1f20',3,1,10,12);R('#5d625f',4,2,8,10);R('#7f8582',4,2,8,1);R('#2f3332',5,4,6,7);R('#8a6426',5,3,2,1);R('#1a1c1c',9,5,1,5);R('#b9a03a',5,11,2,1)},
+ mirror:()=>{R('#6d4f22',2,0,12,14);R('#b58a3a',2,0,12,1);R('#b58a3a',2,0,1,13);R('#3a2a12',3,13,11,1);for(let y=1;y<12;y++)for(let x=3;x<13;x++){const n=(x+y)%9;R(n<2?'#a3b6bf':n<4?'#83979f':'#657780',x,y,1,1)}R('#4d5c64',3,11,10,1)},
+ portrait:P=>{R('#4c3512',2,0,12,14);R('#a87c2e',3,1,10,12);R('#e0b75c',3,1,10,1);R('#6b4c1b',12,2,1,11);R('#1c1816',4,2,8,10);R('#2a2420',5,3,6,8);
+  R('#a89a88',6,4,4,5);R('#c5b8a4',6,5,3,2);R('#e4ded0',5,3,6,1);R('#d0c9ba',5,4,1,3);R('#d0c9ba',10,4,1,3);R('#f0eadc',7,2,2,1);R('#3a3036',5,9,6,3);R('#efe8d6',7,9,2,2);R('#8f7b3e',5,11,6,1);
+  if(P){R('#4a3e36',6,6,1,1);R('#4a3e36',9,6,1,1)}else{R('#000',6,6,1,1);R('#000',9,6,1,1)}},
+ coat:()=>{R('#4c3512',2,0,12,14);R('#8a6426',3,1,10,12);R('#c79a48',3,1,10,1);R('#141011',4,2,8,10);R('#221a1a',5,3,6,2);R('#1b1210',6,3,4,3);R('#e6c6a3',6,5,4,3);R('#b8957a',6,7,4,1);R('#c9a98a',7,5,2,2);R('#d6a42e',5,8,6,4);R('#f2cb5e',5,8,1,4);R('#a97a20',9,9,2,3);R('#6f4c17',7,8,2,1)},
+ keys:x=>{R(WD[0],0,2,16,9);R(WD[2],0,2,16,1);R(WD[1],0,3,16,7);for(let i=0;i<4;i++)for(let j=0;j<2;j++){const X=i*4,Y=3+j*4;R('#0b0706',X,Y,3,3);R(WD[3],X+3,Y,1,4);if(hs(x*4+i,j,101)>.12){R('#d9a640',X+1,Y,1,1);R('#a37c30',X+1,Y+1,1,2);R('#a37c30',X+2,Y+2,1,1)}}R(WD[3],0,6,16,1);R(WD[4],0,10,16,1)}
+};
+const obj=(k,X,Y,w=16,h=16,arg,sub='')=>ctx.drawImage(bake('o'+k+sub,w,h,()=>OBJ[k](arg)),X,Y);
+const wardrobe=(X,Y,kind,sh)=>obj('ward',X+sh,Y-11,16,28,kind==='x'?RW:WD,kind);
+
+// 바닥과 벽처럼 놀이 상태로 바뀌지 않는 것. 지도마다 한 장으로 미리 찍어 두고(mapBase) 통째로 옮겨 그린다.
+function baseTile(m,tx,ty,X,Y){
+ const ch=at(m,tx,ty),below=at(m,tx,ty+1);
+ if(ch==='#')return below!=='#'&&!'NKQMFOdS'.includes(below)&&ty<m.h-1?wallFace(X,Y,!!m.red,tx,m.k):wallTop(X,Y,m,tx,ty);
+ if('NKQMF'.includes(ch)||(ch==='d'&&(ewalk(below)||below==='S')))return wallFace(X,Y,!!m.red,tx,m.k);
+ if(ch!=='O'&&ch!=='S')floor(m,X,Y,tx,ty);
+}
+const mapBase=m=>bake('map'+m.k,m.w*16,m.h*16,()=>{for(let ty=0;ty<m.h;ty++)for(let tx=0;tx<m.w;tx++)baseTile(m,tx,ty,tx*16,ty*16)});
+// based 면 바닥과 벽은 이미 깔려 있다
+function drawTile(m,tx,ty,X,Y,based){
+ if(!based)baseTile(m,tx,ty,X,Y);
+ const ch=at(m,tx,ty),below=at(m,tx,ty+1),red=!!m.red,P=S.P.power,day=!!S.day,an=S.m==='hall'&&S.an?S.an.t:'';
+ if(ch==='#'){
+  if(below!=='#'&&!'NKQMFOdS'.includes(below)&&ty<m.h-1){
+   if(m.k==='hall'&&HWIN.includes(tx))latticeWin(X+(tx===15?0:1),Y+2,tx===14||tx===15?15:14,9,day,'h'+tx,tx);
+   else if(m.k==='lobby'&&tx>2&&tx<7)obj('keys',X,Y,16,12,tx,tx);
+   if((SCN[m.k]||[]).some(([a,b])=>a===tx&&b===ty))sconce(X,Y)}
+  return}
+ if('NKQMF'.includes(ch)){
+  if(ch==='N'){latticeWin(X+1,Y+1,14,12,day,'r',tx);R(WD[4],X,Y+13,16,1);R(WD[1],X,Y+14,16,1);
+   if(ghostT<0&&flash>.2&&S.m==='r12'){R('#000',X+4,Y+3,8,2);R('#000',X+5,Y+5,4,7);R('#000',X+7,Y+2,1,2)}}
+  else if(ch==='K')drawClock(X,Y,an==='clock'||an==='clash');
+  else if(ch==='Q'){if(red)obj('coat',X,Y);else obj('portrait',X,Y,16,16,P,P?1:0)}
+  else if(ch==='M'){obj('mirror',X,Y);if(S.m==='bath'&&tx===2){if(day){if(S.day===1){R('#dfe7ea',X+9,Y+9,1,2);R('#dfe7ea',X+10,Y+10,2,1);R('#dfe7ea',X+11,Y+8,1,2)}else{R('#b9c3c6',X+8,Y+8,4,3);R('#c9d2d5',X+7,Y+9,5,1)}}else if(P){R('#a32a2a',X+5,Y+5,1,4);R('#a32a2a',X+7,Y+4,3,1);R('#a32a2a',X+8,Y+5,1,3);R('#a32a2a',X+10,Y+6,1,4)}}}
+  else if(ch==='F'){obj('fuse',X,Y);R(P?'#c03030':'#8f948f',X+7,P?Y+5:Y+8,3,2);R(P?'#e06a5a':'#b9beb9',X+7,P?Y+5:Y+8,3,1)}
+  return}
+ if(ch==='O'){const l=tx===7,sky=flash>.3?'#7f93a6':day?'#6f7d88':S.night===3&&S.clock>=9?'#3d4a58':'#1c2f44';
+  R(WD[0],X,Y,16,16);R(WD[3],X,Y,16,1);R(WD[2],X,Y+1,16,1);R(sky,X+(l?2:1),Y+2,13,12);R('rgba(255,255,255,.07)',X+(l?3:2),Y+3,3,10);
+  for(let i=0;i<4;i++){const ry=((T*55+i*17+tx*5)%10)|0;R(day?'#a9b8c0':'#5478a0',X+3+i*3,Y+2+ry,1,3)}
+  R(WD[2],X+(l?2:1),Y+7,13,1);R(WD[2],X+(l?6:5),Y+2,1,12);R(WD[2],X+(l?10:9),Y+2,1,12);R(WD[1],X,Y+14,16,2);R('#e2b75c',l?X+13:X+2,Y+8,1,3);return}
+ if(ch==='d'){
+  if(ewalk(below)||below==='S'){const pl=S.m==='hall'?plate(tx):'',x13=S.m==='hall'&&tx===12,r13=x13&&pl==='13';
+   woodDoor(X,Y,r13?'red':x13?'old':'wood');
+   if(x13&&!r13){R('#6b5a48',X+1,Y+5,14,2);R('#83705a',X+1,Y+5,14,1);R('#6b5a48',X+1,Y+12,14,2);R('#83705a',X+1,Y+12,14,1);R('#c9c2b2',X+3,Y+5,1,1);R('#c9c2b2',X+12,Y+12,1,1);R('#4a3d30',X+7,Y+6,3,1)}
+   // 한 뼘 열린 13호 문: 문짝이 안으로 밀려 문패도 같이 비켜 있고, 왼쪽에 검은 틈이 벌어진다(아래로 물이 샌다, 바닥 칸에서 그림)
+   const aj=an==='ajar'&&x13;if(aj){R('#050303',X+2,Y+1,5,15);R('#2a0d0c',X+7,Y+1,1,15);R('#1a0908',X+3,Y+13,3,3)}
+   if(pl)drawPlate(tx,aj?X+2:X,Y);
+   if(an==='door13'&&x13)R('#050303',X+2,Y+1,3,15);}
+  else{const nr=S.m==='hall';ctx.drawImage(bake('ex'+(nr?1:0),16,16,()=>{R(WD[0],0,2,16,14);R(WD[3],0,1,16,2);R(WD[4],0,1,16,1);R(WD[2],0,3,2,13);R(WD[2],14,3,2,13);R('#060508',2,4,12,12);R('#0f0c10',2,4,12,2);
+    if(nr){R('#274a5c',2,4,12,7);R('#34617a',2,4,12,1);R('#1b3746',7,4,2,7);R('#1b3746',2,10,12,1);R('#c9d3cf',4,6,2,1);R('#c9d3cf',4,8,2,1);R('#c9d3cf',10,6,2,1);R('#c9d3cf',10,8,2,1)}}),X,Y)}
+  return}
+ if(ch==='S'){if(an==='stairs13'){R('#1c1012',X,Y,16,16);const n=ty===3?7:6;for(let i=0;i<n;i++)R('#553434',X,Y+Math.round(i*16/n),16,1)}else{
+   ctx.drawImage(bake('st',16,16,()=>{R(WD[0],0,0,16,16);for(let i=0;i<4;i++){R(WD[3],0,i*4,16,2);R(WD[4],0,i*4,16,1);for(let x=0;x<16;x++)if(hs(x>>1,i,111)<.25)R(WD[2],x,i*4+1,1,1);R('#0c0807',0,i*4+3,16,1);R(WD[1],0,i*4+2,16,1)}R(WD[2],0,0,1,16);R(WD[2],15,0,1,16)}),X,Y);
+  // 종이 세 번 울린 밤: 계단이 위에서부터 젖어 번들거리고, 맨 윗단 너머로 검은 우산 끝이 올라와 있다
+  if(an==='bell3'){for(let i=0;i<4;i++)R('#3d5a72',X+1+((i*5+ty*3)%6),Y+i*4,9,1);if(ty===3){R('#08070a',X,Y+5,13,3);R('#08070a',X+2,Y+3,9,2);R('#1e1b26',X+2,Y+3,9,1);R('#08070a',X+6,Y,1,3);R('#5d7290',X+1,Y+9+((T*16|0)%6),1,1);R('#5d7290',X+11,Y+9+((T*16+3|0)%6),1,1)}}}return}
+ // 열린 13호 문 아래로 샌 물. 천천히 넓어졌다 줄었다 한다.
+ if(an==='ajar'&&tx===12&&ty===2){const w=7+Math.round((Math.sin(T*.8)+1)*2);R('#2f4558',X+2,Y,w+4,2);R('#3d5a72',X+3,Y+2,w,2);R('#3d5a72',X+4,Y+4,w-3,1)}
+ const sh=(S.hidden&&S.hidden.x===tx&&S.hidden.y===ty&&Math.random()<.04)?1:0;
+ switch(ch){
+  case 'D':obj('desk',X,Y);if(S.m==='r12'&&!S.P.light){R('#55575c',X+2,Y+4,6,2);R('#a9adb3',X+2,Y+4,6,1);R('#e8d070',X+8,Y+3,2,3);R('#ddd6c4',X+11,Y+2,4,5);R('#8d8470',X+12,Y+3,2,1);R('#8d8470',X+12,Y+5,2,1)}break;
+  case 'W':wardrobe(X,Y,'w',sh);break;
+  case 'X':wardrobe(X,Y,'x',knockT>0?Math.round(Math.sin(T*60)):0);if(S.P.umb)R('#000',X+7,Y-8,2,22);break;
+  case 'B':obj('bedTop',X,Y);if(S.m==='r11'){R('#2a2420',X+4,Y+5,3,1);R('#2a2420',X+6,Y+6,3,1);R('#2a2420',X+9,Y+5,2,1)}break;
+  case 'b':obj('bedLow',X,Y,16,16,S.m==='r14'?['#5d7a76','#37514e','#26393a']:S.m==='r11'?['#7a6f8f','#4a4260','#322c44']:['#6478a6','#3a4a70','#28344f'],m.k);if(S.m==='r11'){R('#5b5276',X+5,Y+4,7,4);R('#7a6f8f',X+5,Y+4,6,1)}break;
+  case 'T':obj('table',X,Y);obj(S.m==='r14'?'book':S.m==='r13'?'cups':'cup',X,Y);if(S.m==='r13'){const o=(T*3|0)%4;R('rgba(230,220,210,.5)',X+10+(o&1),Y+2-(o>>1),1,1)}break;
+  case 'P':obj('plant',X,Y);
+   // 낮의 1층 우산꽂이. 검은 우산 손잡이들, 둘째 낮에는 이름표 없는 새 우산 하나(물방울)가 더 있다.
+   if(S.m==='lobby'&&day&&tx===14){obj('stand',X,Y,8,16,S.day===2?13:12,S.day===2?2:1);if(S.day===2)R('#7f97b0',X+1,Y+11+((T*5|0)%4),1,1)}
+   if(an==='plant')[[1,1],[6,0],[11,1],[3,4],[12,4],[8,3]].forEach(([x,y],i)=>{R('#2f5a2a',X+x,Y+y+1,4,2);R(i%2?'#74b055':'#5f9a45',X+x,Y+y,4,2);R('#a5d67c',X+x+1,Y+y,2,1)});break;
+  case 'C':case 'H':obj('counter',X,Y,16,16,tx,tx);
+   if(ch==='H'){const o=S.F.ring?Math.round(Math.sin(T*70)):0;obj('phone',X+o,Y);obj('hand',X+3+o,Y-1,11,3)}
+   else if(tx===3)obj('ledger',X,Y+1);
+   else if(tx===4)obj('andon',X+11,Y-7,6,10,P&&!day,P&&!day?1:0);
+   else if(tx===5)obj('bell',X,Y);break;
+  case 'A':obj('sofa',X,Y,16,16,tx,tx);break;
+  case 'G':obj('safe',X,Y);R(P?(S.P.safe?'#3fbf5a':'#bf3f3f'):'#221',X+11,Y+3,1,1);break;
+  case 'U':{const yl=S.m==='r13'&&tx===1&&ty===2&&!S.P.umb;obj('umbs',X,Y-2,16,18,yl,yl?1:0)}break;
+  case 'L':obj('stall',X,Y-9,16,26);break;
+ }
+}
+
+/* ---------- 사람 ---------- */
+// 주인공. 16×20 점, 발끝이 (x, y) 바로 위. 머리(열 줄), 몸(일곱 줄), 다리(세 줄)를 따로 적고 걸음마다 바꿔 붙인다.
+// 걸음 1과 3은 몸이 한 점 내려앉고(뒷모습은 머리가 문패와 시계 앞에서 흔들리지 않게 그대로), 손과 발이 서로 엇갈린다. 왼쪽은 오른쪽을 뒤집는다.
+const PS={
+ h0:['......o.oo......','....oohHhhoo....','...ohHHhhhhho...','..ohHhhhHhhhdo..','..ohhhhhhhhhdo..','..ohhshhhshhdo..','..ohssshssshdo..','..odssessessdo..','..odssessessdo..','...oosSssSsoo...'],
+ h3:['......o.oo......','....oohhhhoo....','...ohhHHhhhho...','..ohhHhhHHhhho..','..ohHhhhhhHhdo..','..ohhhhhhhhhdo..','..ohhhhdhhhhdo..','..odhhhdhhhddo..','..odhdhhhdhddo..','...oddhddhddo...'],
+ h2:['.......oo.......','....ooohhhoo....','...ohhHHhhhho...','..ohhHhhhhhhho..','..ohhhhhhhhhho..','..ohhhhhhhshho..','..odhhhhhsssso..','..odhhhdssseso..','..oddhhsssseso..','...oddhsssSso...'],
+ b0:['....oKssssKo....','...oCkKKKKkco...','..oCcccxccccko..','..oCkccxccckko..','..ockccxccckko..','..oskccxccckso..','...okkkKKkkko...'],
+ b01:['....oKssssKo....','...oCkKKKKkco...','..oCcccxccccko..','..oCkccxccckko..','..ockccxccckso..','..ockccxccckoo..','..oskkkKKkkko...'],
+ b3:['....oKssssKo....','...oCccccccko...','..oCcKccccKcko..','..oCkcKKKKckko..','..ockcccccckko..','..oskcccccckso..','...okkkkkkkko...'],
+ b31:['....oKssssKo....','...oCccccccko...','..oCcKccccKcko..','..oCkcKKKKckko..','..ockcccccckso..','..ockcccccckoo..','..oskkkkkkkko...'],
+ b2:['....oKKKssKo....','...oCkKKKkco....','...oCcckccko....','...ocCckccko....','...occCkckko....','...okccskkko....','....okkkkko.....'],
+ b21:['....oKKKssKo....','...oCkKKKkco....','...oCccckcko....','...ocCccckcso...','...occcckkso....','...okcckkkko....','....okkkkko.....'],
+ b23:['....oKKKssKo....','...oCkKKKkco....','...oCkccccko....','..okkcccccko....','..oskcccccko....','...okccckkko....','....okkkkko.....'],
+ l0:['....oPpooPpo....','....oppooppo....','....obBoobBo....'],l1:['....oPpoobBo....','....obBo........'],
+ l2:['.....oPppo......','.....opppo......','.....obBbo......'],l21:['...oppo.oPpo....','..obBo...obBo...'],l23:['....oPpppo......','...obBoobBo.....']
+};
+const HERO={...PS,
+ h0:['......oooo......','....oohHHhoo....','...ohHHhhhhho...','..ohHhhhHhhhdo..','..ohhhhhhhiido..','..ohhshhhshhdo..','..ohssshssshdo..','..odssessessdo..','..ohssessessho..','..ordSssssSddo..'],
+ h3:['......oooo......','....oohHHhoo....','...ohHHhhhhho...','..ohHhhhhhHhdo..','..oiihhhhhhhdo..','..ohhhhhdhhhdo..','..odhhhhhhhddo..','..oddhhhhhdddo..','...oddhhhhddo...','....odrrrrdo....'],
+ h2:['......oooo......','....oohHHhoo....','...ohHHhhhhho...','..ohHhhhhhhhho..','..ohhhhiihhhdo..','..odhhhhhhshho..','..odhhhhHsssso..','..oddhhhdsseso..','..orrdhhssseso..','.ohhdodsssSso...'],
+ b0:['...odKssssKdo...','...oCkKKKKkco...','..oWcccxcccCko..',...PS.b0.slice(3)],
+ b01:['...odKssssKdo...','...oCkKKKKkco...','..oWcccxcccCko..',...PS.b01.slice(3)],
+ b3:['....oKdhhdKo....','...oCkhHhdkco...','..oWcKdhhdKcWo..','..oCkcKddKckko..',...PS.b3.slice(4)],
+ b31:['....oKdhhdKo....','...oCkhHhdkco...','..oWcKdhhdKcWo..','..oCkcKddKckko..',...PS.b31.slice(4)],
+ b2:['.ohdoKKKssKo....','.ohdoWkKKKkco...','.odoCcckccko....',...PS.b2.slice(3)],
+ b21:['.ohdoKKKssKo....','.ohdoWkKKKkco...','..doCcckccko....',...PS.b21.slice(3)],
+ b23:['.ohdoKKKssKo....','.ohdoWkKKKkco...','.odoCkccccko....',...PS.b23.slice(3)]
+};
+const PALP=(hr,sk,c,cs,pn)=>({o:'#17100e',h:hr,H:shade(hr,1.2),d:shade(hr,.62),s:sk,S:shade(sk,.82),e:'#1a1210',c,C:shade(c,1.3),k:cs,K:shade(cs,.66),x:shade(cs,.55),p:pn,P:shade(pn,1.14),b:'#14121a',B:'#4a4656'});
+const PME=['#583325','#e9c7a3','#d6a42e','#a97a20','#2a3147'],PLG=['#2a2622','#d9bfa0','#3b4552','#2c343e','#1f222a'];
+function plRows(dir,fr,parts){
+ const f=fr===1||fr===3?fr:0,d=dir===1?2:dir;let r;
+ if(d===2)r=[...parts.h2,...parts['b2'+(f||'')],...parts['l2'+(f||'')]];
+ else{const b=f?parts[`b${d}1`]:parts['b'+d],l=f?parts.l1:parts.l0;r=[...parts['h'+d],...(f===3?flip(b):b),...(f===3?flip(l):l)]}
+ if(f)r=d===3?[...r.slice(0,17),parts.l0[0],...r.slice(17)]:['................',...r];return dir===1?flip(r):r;
+}
+// pal 을 주면 다른 옷의 같은 걸음(엔딩 앞 장면의 새 손님). 머리, 살갗, 옷, 옷 그늘, 바지.
+function drawPlayer(x,y,dir,fr,pal){
+ const X=Math.round(x-8),Y=Math.round(y-20);
+ R('rgba(4,3,8,.32)',X+3,Y+17,10,4);R('rgba(4,3,8,.22)',X+2,Y+18,12,2);
+ ctx.drawImage(spr(`p${dir}${fr}${pal?pal[2]:''}`,plRows(dir,fr,pal?PS:HERO),pal?PALP(...pal):{...PALP(...PME),r:'#91304a',i:'#d3dbe2',W:'#ffe39b'}),X,Y);
+}
+// 우산 갓(26×15). 대나무 살이 꼭지에서 갓 끝까지 휘어 내려오고, 살 사이 천은 안으로 처진다. 처진 밑단 안쪽으로 속살이 비치고, 물방울이 맺혀 있다.
+// 손님과 엔딩 앞 장면의 검은 우산이 같은 모양이다. X,Y 는 가운데가 X+10, 밑단이 Y+6 인 자리.
+function drawUmb(X,Y,yl){
+ ctx.drawImage(bake('um'+(yl?1:0),26,15,()=>{
+  const cx=12.5,pn=yl?['#e9bf4a','#f4d26a','#d9aa34','#bd8c25','#a07219']:['#2f2d3b','#3c394b','#25232e','#191720','#100f14'],rib=yl?'#8f6716':'#8a7142';
+  for(let x=0;x<26;x++){const t=(x-cx)/13,top=Math.round(12-10.4*Math.sqrt(1-t*t)),i=Math.min(4,(x/5.2)|0),u=x/5.2-i,hem=12-Math.round(1.8*Math.sin(u*Math.PI));
+   for(let y=top;y<=12;y++){if(y>hem){R(yl?'#5a3f10':'#070608',x,y,1,1);if(x%3===0)R(yl?'#7a5716':'#4a3c22',x,y,1,1);continue}R(y<top+1?shade(pn[i],1.16):y>hem-1?shade(pn[i],.68):pn[i],x,y,1,1);if(hs(x,y,121)<.1)R(shade(pn[i],.84),x,y,1,1)}}
+  for(let i=1;i<5;i++){const xi=i*5.2;for(let y=2;y<=12;y++){const q=1-(y-2)/10.4,xr=Math.round(cx+(xi-cx)*Math.sqrt(1-q*q));R(rib,xr,y,1,1)}R('#d8ac4c',Math.round(xi),13,1,1)}
+  R('#d8ac4c',0,13,1,1);R('#d8ac4c',25,13,1,1);R('#b58a3a',12,0,2,2);R('#e2b75c',12,0,1,1);
+  (yl?[[6,6],[10,9],[17,7],[21,10]]:[[4,9],[7,6],[10,4],[11,9],[15,6],[18,9],[20,7]]).forEach(([x,y])=>{R(yl?'#fff3c4':'#a9bdd2',x,y,1,1);R(yl?'#f9e08e':'#5d6f86',x,y+1,1,1)})
+ }),X-3,Y-7);
+}
+// 서 있는 사람(16×20 점의 왼쪽 위에서 2점 안쪽이 X,Y) 머리 위에 받쳐 든 검은 우산. p<1 이면 아직 접힌 채 들어 올리는 중.
+function umbOver(X,Y,p){R('#5a4a40',X+11,Y-2,1,13);R('#8a7142',X+11,Y-2,1,3);if(p<1){R('#121118',X+10,Y-9,3,9);R('#3a3848',X+10,Y-9,1,9);R('#d8ac4c',X+11,Y-10,1,1)}else drawUmb(X-3,Y-7,false)}
+// 우산 손님(16×28). 젖은 긴 머리, 창백한 얼굴, 물이 뚝뚝 듣는 검은 우비. 윤슬은 노란 우산을 돌려받으면(yl) 눈을 감고 웃는다.
+const GB=['................','.....dddddd.....','....ddDddddd....','....dffffffd....','...ddffffffdd...','...ddeeffeedd...','...ddeeffeedd...','...ddffffffdd...','...ddffmmffdd...','...ddDffffddd...','..dd.dqffqd.dd..','...dokyffykod...','..dokkKyyKkkod..','..okKkkkykkkKo..','.okKkkkkkkkkkKo.','.okKkkkkykkkqko.','.oKkkqkkkkqkkko.','.oKkkqkkykqkkko.','.oKkkqkkkkqkkko.','..offqkkykqkko..','..oKkkkkkkkkko..','..oKkkkkykkkqo..','..oKkqkkkkkkqo..','.oKkkqkkykkqkko.','.oKkkqkkkkkqkko.','.oKkqkkkykkqkko.','.oqoqqoqqoqqoqo.','..o..o..o..o.o..'];
+function drawEnemy(x,y,yl,dry){
+ const X=Math.round(x-10),Y=Math.round(y-32+Math.sin(T*2.5));
+ R('rgba(4,3,8,.5)',X+3,Y+29,14,4);R('rgba(4,3,8,.3)',X+1,Y+30,18,2);
+ const rows=yl?GB.map((r,i)=>i===5?'...ddffffffdd...':i===6?'...ddeeffeedd...':r):GB;
+ ctx.drawImage(spr('g'+(yl?1:0),rows,{o:'#0a090d',d:'#15121a',D:'#34303f',f:yl?'#e6d2be':'#cdd1cb',q:'#0f0d13',e:yl?'#3a2e2a':'#050406',m:yl?'#a86a5a':'#5a2a30',k:'#1b1922',K:'#393545',y:'#c8942e'}),X+2,Y+4);
+ // 손잡이 대. 얼굴 옆으로 비켜 오른손이 쥔다
+ R('#8a7142',X+15,Y+5,1,10);R('#5a4a2c',X+15,Y+15,1,8);R(yl?'#e6d2be':'#cdd1cb',X+14,Y+15,3,2);R('#0f0d13',X+13,Y+17,4,2);R('#c8942e',X+14,Y+22,2,1);
+ drawUmb(X,Y,yl);
+ if(!dry){for(let i=0;i<4;i++){const dr=((T*20+i*5)|0)%9;R('#7f97b0',X-3+[0,5,20,25][i],Y+7+dr,1,1+(dr>5?1:0))}R('#4f6884',X+4,Y+32,2,1);R('#4f6884',X+13,Y+32,2,1)}
+}
+// 서 있는 사람들. 눈은 따로 찍는다(낮의 마을 사람들은 눈이 주인공을 따라온다).
+const KP={o:'#110f15',w:'#f3eee6',W:'#cbc4c6',v:'#9c94a0',i:'#e0a02c',t:'#2f2d38',T:'#4b4859',n:'#1c1a23',y:'#f2b233',Y:'#b57a1a',s:'#f4dcc6',S:'#d2a98f',G:'#ece8e2'};
+const NS={
+ kohaku:{pal:KP,eye:'#d8860f',ey:9,rows:['......ooooo.....','....ootTTTto....','....otTtttno....','....oyyyyyYo....','...owwwwwwWoo...','..owwwwwwwwWWo..','..owwWwwwwWwWo..','..owwwWwwWwwWo..','..owWssssssWWo..','..owsssssssSWo..','..owisssssSiWo..','..oWiossssoiWo..','...oWiyttyiWo...','..ooTtyttyttoo..','..oTttttttttno..','..oTtyttttytno..','..oTttttttttno..','..oyTyttttynyo..','..oGotttttnoGo..','...ottttttnno...','...oyyyyyyyYo...','....onnoonno....','....obooooboo...']},
+ tome:{pal:{o:'#141015',w:'#c9c5be',v:'#8e8a88',W:'#e8e4dc',s:'#e2c6a8',S:'#b9957a',r:'#9a5a48',k:'#4a3c4c',K:'#67566a',j:'#2f2632',c:'#efe9dc',y:'#e0a83a',Y:'#9c6f1c'},eye:'#1b1412',ey:8,rows:['......oooo......','.....owWwvo.....','.....owwwvo.....','...oowwWwwvoo...','..owwWwwwwwvvo..','..owvwwwwwwvvo..','..owvssssssvvo..','..ovssssssssvo..','..ovssssssssvo..','..oosSsrrsSsoo..','...oosssssSoo...','....okcsscko....','..ookkkcckkkoo..','..oKkkkcckkkjo..','.oKkjyyyyyyjkjo.','.oKkjkkyYkkjkjo.','.oKjossssssojjo.','..oookkkkkkjoo..','....okkkkkjo....','....okjkkkjo....','....occoocco....']},
+ cop:{pal:{o:'#0f1018',b:'#2b3654',B:'#435177',n:'#1a2138',h:'#171720',H:'#333342',s:'#e8c6a2',S:'#b98f6e',w:'#f4f0e4',y:'#e0a83a',Y:'#9c6f1c'},eye:'#1b1716',ey:7,rows:['....oooooooo....','..oobBBBbbbboo..','..obBBbbbbbbno..','...oyyyyYyyyo...','..oonnnnnnnnoo..','..ohhsssssshho..','..oHhsssssShHo..','..ohssssssSSho..','..ohssssssSsho..','..oHhwwwwwwhHo..','..ohhsSssSshho..','...oobwsswboo...','..oBbbbwwbbbno..','..oBbbbbybbbno..','..oBnbbbbbbnno..','..oBnbbbybbnno..','..osnyyyYyynso..','..oonbbbbbbnoo..','...obbbbybbno...','....onnoonno....','....onnoonno....','....ooooooooo...']},
+ gran:{pal:{o:'#15121a',w:'#efece5',v:'#a8a4a6',s:'#dfc3a5',S:'#b08f76',r:'#8a5546',g:'#8d8492',G:'#ada4b0',j:'#5f5868',k:'#2c2530',t:'#15141a',T:'#8a6426'},eye:'#1b1412',ey:6,rows:['.....oooooo.....','...oowwwwwwoo...','..owwwvwwwwwvo..','.owwvwwwwwvwwvo.','.ovwwssssssvwvo.','..owvssssssvvo..','..ovssssssssvo..','...osSsssSsso...','....osSrrSso....','..ooggksskggoo..','.oGggkkkkkkggjo.','.oGgjgkkkkgjgjo.','.oGgjgksskgjgjo.','.oggjgsssSgjgjo.','..oojggTtggjoo..','...ogggttggjo...','...okkkttkkko...','....okkttkko....','....oootTooo....']}
+};
+// 고개를 숙인 직원: 앞머리와 모자가 얼굴을 덮는다
+const KDOWN=['................','......ooooo.....','....ootTTTto....','....otTtttno....','....oyyyyyYo....','...owwwwwwWoo...','..owwwwwwwwWWo..','..owwWwwwwWwWo..','..owwwwwwwwwWo..','..owwWwwwWwWWo..','..oWwwWwwWwWWo..','..ovWsSSSSsWvo..','...oviyttyivo...'];
+const eyeOf=n=>{if(!(S.day||n.id==='rc'||n.id==='tome'))return 0;const d=S.x-(n.x*16+8);return d>10?1:d<-10?-1:0};
+// 우비 입은 마을 사람. 모자 달린 젖은 우비, 우비 끝에서 물이 떨어진다. v 로 우비 색이 조금씩 다르다.
+const RCS=['......oooo......','.....oCccko.....','....oCccccko....','...oCccccccko...','...ocKKKKKKko...','...oKssssssKo...','...oKssssssKo...','...oKsSrrSsKo...','....oKssssKo....','...oCcKKKKcko...','..oCccccccckko..','..oCckcccckcko..','.oCcckccccckcko.','.oCckccccccckko.','.oCckccccccckko.','.ockccccccckkKo.','.oKkkkkkkkkkkKo.','..oKoKKoKKoKKo..','....obboobbo....','....oooooooo....'];
+function drawRc(n,X,Y){
+ const co=['#3a4c55','#4a4438','#36505a','#544b3a','#3f5248','#4a4252'][n.v%6],ox=eyeOf(n);
+ R('rgba(4,3,8,.35)',X+1,Y+16,14,4);ctx.drawImage(spr('rc'+n.v%6,RCS,{o:'#0d0f12',c:co,C:shade(co,1.22),k:shade(co,.7),K:shade(co,.45),s:'#d6bd9e',S:'#a98b72',r:'#8f5a4a',b:'#15151a'}),X,Y);
+ R('#1b1716',X+6+ox,Y+5,1,1);R('#1b1716',X+9+ox,Y+5,1,1);
+ const dr=(T*9+n.v*2|0)%5;R('#7f97b0',X+2,Y+17+dr,1,1);R('#7f97b0',X+13,Y+18+(dr+2)%5,1,1);
+}
+function drawNpc(n,cx,cy){
+ const px=n.x*16+8-cx,py=n.y*16+12-cy;
+ if(n.id==='sis')return drawEnemy(px,py,S.P.gave);
+ if(n.id==='rc')return drawRc(n,Math.round(px-8),Math.round(py-20));
+ const me=n.id==='me',k=NS[n.id]?n.id:'kohaku',N=NS[k],dn=!!n.down,rows=k==='kohaku'&&dn?[...KDOWN,...N.rows.slice(13)]:N.rows;
+ // me 는 엔딩 앞 장면에서 직원 옷을 입은 주인공(머리와 살갗만 다르다)
+ const pal=me?{...KP,w:PME[0],W:shade(PME[0],.7),v:'#17100e',i:shade(PME[0],.8),s:PME[1],S:shade(PME[1],.82)}:N.pal,X=Math.round(px-8),Y=Math.round(py-rows.length),ox=eyeOf(n);
+ R('rgba(4,3,8,.32)',X+3,Y+rows.length-3,10,4);R('rgba(4,3,8,.22)',X+2,Y+rows.length-2,12,2);
+ ctx.drawImage(spr(`n${n.id}${dn?1:0}`,rows,pal),X,Y);
+ if(!dn){const y=Y+N.ey,c=me?'#1a1210':N.eye;R(c,X+6+ox,y,1,1);R(c,X+9+ox,y,1,1);if(k==='kohaku'){R('#1b1412',X+6+ox,y-1,1,1);R('#1b1412',X+9+ox,y-1,1,1)}}
+}
+// 젖은 발자국. 계단에서 시작해 어느 문 앞에서 끊긴다.
+// stepsby(함정)는 어느 문 앞에서도 끊기지 않고 복도 왼쪽 끝 화분 앞까지 이어진다.
+function drawSteps(cx,cy){
+ const a=S.an,by=a.t==='stepsby',tx=by?2:a.to==='bath'?7:DOORX[a.to]||7,ey=a.to==='bath'?4:2;
+ ctx.fillStyle='rgba(96,132,172,.8)';
+ for(let x=21;x>=tx;x--){const X=x*16-cx,Y=3*16-cy+(x%2?3:9);ctx.fillRect(X+5,Y,3,2);ctx.fillRect(X+6,Y+2,2,1)}
+ if(by)return;
+ const X=tx*16-cx,Y=ey*16-cy;ctx.fillRect(X+4,Y+6,3,2);ctx.fillRect(X+9,Y+9,3,2);
+}
+const stepsOn=a=>!!a&&(a.t==='steps'||a.t==='clash'||a.t==='stepsby');
+// 그림자 둘. 발밑에서 좌우로 길게 누운 그림자 두 개(평소에는 발밑의 작은 그림자뿐). 둘째(오른쪽)는 셀수록 미끄러져 떨어지며 옅어진다.
+// 발에서 다리 둘, 몸통, 목, 머리 순으로 눕힌다(s 는 방향). 겹치지 않게 그려 짙기가 고르다.
+function lieShadow(X,Y,s){const r=(x,y,w,h)=>R('rgba(0,0,0,.5)',s>0?X+x:X-x-w,Y+y,w,h);r(0,-2,6,1);r(0,0,6,1);r(6,-3,8,5);r(14,-1,1,1);r(15,-3,4,5);r(16,-4,2,1);r(16,2,2,1)}
+function drawShadows(x,y,a){
+ const X=Math.round(x),Y=Math.round(y),p=a.done?1:(a.p||0);
+ lieShadow(X-4,Y,-1);
+ if(p>=1)return;ctx.globalAlpha=1-p*.85;lieShadow(X+4+Math.round(p*p*30),Y,1);ctx.globalAlpha=1;
+}
+/* ---------- 빛과 비 ---------- */
+// 어둠(lc)을 덮은 뒤에 색을 얹는다. 등은 놋쇠빛, 창은 밤비의 푸른빛. 밝기만 더하므로 이상 현상의 그림은 바꾸지 않는다.
+const pool=(k,r,ry,c)=>bake('pool'+k,r*2,ry*2,()=>{ctx.translate(r,ry);ctx.scale(1,ry/r);const g=ctx.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,`rgba(${c},1)`);g.addColorStop(.4,`rgba(${c},.46)`);g.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=g;ctx.fillRect(-r,-r,r*2,r*2)});
+function addPool(k,x,y,r,ry,c,a){ctx.globalAlpha=a;ctx.drawImage(pool(k,r,ry,c),Math.round(x-r),Math.round(y-ry))}
+// 젖은 마루와 돌바닥에 길게 비친 등불. 널 이음매마다 끊긴다.
+const streak=()=>bake('streak',14,44,()=>{for(let y=0;y<44;y++){if(y%4===3)continue;const w=1+Math.round(hs(y>>1,1,131)*4+(y<22?y/9:(44-y)/9)),a=(.5-Math.abs(y-20)/60)*(.55+hs(y,2,132)*.6);R(`rgba(236,186,104,${clamp(a,0,1).toFixed(2)})`,7-(w>>1)+(hs(y>>2,3,133)*3|0)-1,y,w,1)}});
+// 창 아래 바닥에 떨어진 빛. 창살 그림자가 세로로 끊는다.
+const winPatch=(k,w,h,c)=>bake('wp'+k,w+h,h,()=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(x%4===3||y===(h>>1))continue;R(`rgba(${c},${((1-y/h)*(.6+hs(x,y,141)*.4)).toFixed(2)})`,(h>>1)-(y>>1)+x+(y>>2),y,1,1)}});
+// 등 아래 바닥. 사람을 그리기 전에 깐다. 색을 끌어올리는 섞기(color-dodge)라 검은 것은 검게 남고 나뭇결만 놋쇠빛으로 살아난다.
+function lampFloor(m,cx,cy,day){
+ // 낮에는 흐린 바깥빛이 방 전체에 고르게 든다
+ if(day&&!m.red){ctx.globalCompositeOperation='color-dodge';R('rgba(104,112,112,.72)',-cx,-cy,m.w*16,m.h*16);ctx.globalCompositeOperation='source-over';return}
+ if(!S.P.power||m.red)return;const wet=m.k==='hall'||m.k==='lobby'||m.k==='bath';
+ m.lamps.forEach(([tx,ty])=>{const x=tx*16+8-cx,y=ty*16+8-cy;ctx.globalCompositeOperation='color-dodge';if(S.night===2)addPool('indigo',x,y,88,60,'66,104,145',.58);else addPool('lamp',x,y,88,60,'150,110,56',S.night===3&&S.clock<9?.41:.62);
+  if(wet){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=S.night===2?.19:.42;ctx.drawImage(streak(),Math.round(x-7),Math.round(y-20))}});
+ ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+}
+// 밤비가 비친 창. 창살은 어둡게 남기고 유리 칸만 푸르게 밝힌다.
+const pane=(k,w,h,c,off=3,mid=h>>1)=>bake('pn'+k,w,h,()=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(x%4===off||y===mid)continue;R(`rgba(${c},${(.55+hs(x>>1,y>>1,142)*.45-(y/h)*.25).toFixed(2)})`,x,y,1,1)}});
+function lights(m,cx,cy,s,day){
+ const mk=m.k;ctx.globalCompositeOperation='lighter';
+ if(s>0)m.lamps.forEach(([tx,ty])=>addPool('lamp',tx*16+8-cx,ty*16+8-cy,88,60,'150,110,56',.05*s));
+ const dawn=S.night===3&&!day&&S.clock>=9,c=day?'196,206,196':dawn?'120,150,180':'46,104,190',t=day?'d':dawn?'w':'n',a=(day?.2:.44)+(flash>.3?.4:0);
+ const win=(X,Y,w,h,pw,ph)=>{ctx.globalAlpha=day?.1:.5;ctx.drawImage(pane(t+w+h,w,h,c),X,Y);ctx.globalAlpha=a;ctx.drawImage(winPatch(t+pw+ph,pw,ph,c),X-(ph>>1)+1,Y+h+3)};
+ if(mk==='hall')HWIN.forEach(tx=>win(tx*16-cx+(tx===15?1:2),19-cy,13,7,12,14));
+ m.rows.forEach((r,ty)=>{for(let tx=r.indexOf('N');tx>=0;tx=r.indexOf('N',tx+1))win(tx*16-cx+2,ty*16-cy+2,12,10,13,30)});
+ if(mk==='lobby'){[114,129].forEach(x=>{ctx.globalAlpha=day?.1:dawn?.34:.42;ctx.drawImage(pane('o'+t,13,12,c,0,5),x-cx,114-cy)});addPool(t+'o',128-cx,108-cy,40,22,c,day?.16:dawn?.26:.26)}
+ if(mk==='lobby'&&s>0){addPool('andon',78-cx,45-cy,26,22,'255,196,110',.34*s)}
+ // 벽등의 불. 갓 아래로 퍼지는 작은 빛무리와 밝은 알
+ if(s>0)(SCN[mk]||[]).forEach(([tx,ty])=>addPool('bulb',tx*16+8-cx,ty*16+8-cy,20,17,'255,170,72',.6*s));
+ ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+ if(s>.5)(SCN[mk]||[]).forEach(([tx,ty])=>{const X=tx*16-cx,Y=ty*16-cy;R('#ffd27a',X+6,Y+7,4,1);R('#fff3cf',X+7,Y+7,2,2);R('#c8942e',X+4,Y+4,8,1)});
+}
+// 건물 밖. 기와 처마가 지도 위아래를 두르고, 바깥에는 비가 내린다(놀이 화면을 덮지 않는다).
+const courtyard=()=>bake('courtyard',400,VH,()=>{
+ R('#253958',0,0,400,VH);
+ for(let k=0;k<2;k++)for(let i=0;i<34;i++){
+  const x=i*13+(hs(i,k)*10|0),h=18+(hs(i,k,91)*44|0),c=k?'#101b32':'#1b2c49';
+  R(c,x,58-h,2,h+9);
+  for(let y=0;y<h;y++){
+   const w=(y*.16*(.7+y%7/10)+hs(y,i)*2)|0;
+   R(c,x-w,58-h+y,w*2+1,1)
+  }
+ }
+ R('#111e34',0,57,400,183);
+ for(let i=0;i<580;i++)R(i%3?'#1b2f4c':'#0b1528',hs(i,5)*400|0,59+(hs(i,8)*181|0),2+(hs(i,7)*21|0),1);
+ for(let i=0;i<8;i++){
+  const x=24+i*50,y=209+(hs(i,6)*25|0);
+  for(let j=-4;j<=4;j++){const w=23-j*j;R('#293e60',x-w,y+j,2*w,1)}
+  R('#476287',x-14,y+2,19,1);R('#385378',x+4,y-2,11,1)
+ }
+ const x=264,y=230;
+ for(const [w,h,d] of [[10,3,0],[6,3,3],[3,11,6],[8,3,17],[6,9,20],[11,2,29],[8,2,31],[5,2,33],[2,4,35]]){
+  R('#091323',x-w,y-d-h,w*2, h);R('#50617a',x-w,y-d-h,w+1,1)
+ }
+ R('#c8a56a',x-4,y-28,8,6);R('#ffdf98',x-3,y-27,5,4);R('#342d30',x,y-28,1,6);
+ for(let i=0;i<7;i++)R('#87694a',x-3+(i%3),y+2+i*2,6-i/2|0,1)
+});
+const garden=(cx,b)=>{
+ const dx=Math.max(cx,0)>>2;
+ ctx.drawImage(courtyard(),-dx,0);
+ const phase=T*9%10|0;
+ ctx.drawImage(bake('rings'+phase,400,36,()=>{
+ for(let i=0;i<8;i++){
+  const x=24+i*50,y=4+(hs(i,6)*25|0),w=1+(phase+i*3)%10;
+  R('#6586aa',x-w,y-1,w*2,1);R('#4b698f',x-w,y+2,w*2,1);
+  R('#6285ab',x-w-1,y,1,2);R('#6285ab',x+w,y,1,2)
+ }
+ }),-dx,205);
+ for(let i=0;i<9;i++){
+  const d=(T*1.2+hs(i,8))%1;
+  R('#7697bc',i*40+7-dx,b+6+(d*d*52|0),1,1+(d*4|0))
+ }
+};
+const beams=(m,cx,cy,power)=>{
+ const lamps=SCN[m.k]||[],windows=m.k==='hall'?HWIN:m.k==='r12'?[3]:m.k==='r14'?[4]:[];
+ const cool=S.night===2;
+ ctx.drawImage(bake('rays'+m.k+cool+power,m.w*16,m.h*16,()=>{
+  const shaft=(x,y,moon)=>{
+   const rgb=moon?'154,184,231':cool?'206,207,245':'255,198,98';
+   for(let i=0;i<(moon&&m.k==='hall'?21:43);i++){
+    const w=moon?6+(i>>3):2+(i>>2),u=x-w-(moon?i>>2:0);
+    ctx.globalAlpha=(1-i/44)*(moon?.22:.17);
+    R('rgb('+rgb+')',u,y+i,w*2,1);ctx.globalAlpha*=.7;
+    R('rgb('+rgb+')',u+1,y+i,1,1);R('rgb('+rgb+')',u+w+2,y+i,2,1)
+   }
+   ctx.globalAlpha=1
+  };
+  windows.forEach(tx=>shaft(tx*16+8,26,true));
+  if(power)lamps.forEach(([tx,ty])=>{
+   const x=tx*16+8,y=ty*16+9;shaft(x,y,false);
+   for(let j=-21;j<=21;j+=3)R('#e2af635e',x+j,y-4+(hs(j,3)*9|0),1,2);
+   if(m.k==='hall')for(const door of [2,7,12,17])if(Math.abs(door-tx)<=2){
+    const u=door*16+(door<tx?16:-1);R('#e9af7166',u,18,1,12);R('#ffc77991',u,21,1,4)
+   }
+  })
+ }),-cx,-cy);
+ for(let i=0;i<windows.length+(power?lamps.length:0);i++){
+  const moon=i<windows.length,tx=moon?windows[i]:lamps[i-windows.length][0];
+  for(let j=0;j<3;j++){
+   const d=(T*4+hs(i,j,29)*31)%31;
+   R(moon?'#e1eaff94':'#ffdf9ea6',tx*16+8-cx+Math.round(Math.sin(T+j*7+i)*5-(moon?d/4:0)),55-cy-(d|0),1,1)
+  }
+ }
+};
+const mirrors=(m,cx,cy)=>{
+ const phase=(T*5|0)%6;
+ const reflect=(key,x,y,h,paint,a,person=false)=>{
+  const image=bake('reflection'+key,32,h,()=>{ctx.translate(0,h);ctx.scale(1,-1);paint()});
+  x=Math.round(x);y=Math.round(y);
+  const ripple=bake('ripple'+key+':'+phase,36,h,()=>{
+   for(let i=0;i<h;i+=2){
+    ctx.globalAlpha=a*(person?(1-.87*i/h)*(i%6===4?.78:1):i%6===2?.45:1);
+    ctx.drawImage(image,0,i,32,2,2+(person&&i<4?0:Math.round(1.5*Math.sin(phase+i*2))),i,32,2)
+   }
+  });
+  for(let Y=y;Y<y+h;){
+   const tx=x>>4,ty=Y>>4,dh=Math.min(y+h-Y,16-(Y&15));
+   if(at(m,tx,ty)!=='.')break;
+    const X=x-18,l=at(m,tx-1,ty)==='.'?X:Math.max(X,tx*16),r=at(m,tx+1,ty)==='.'?X+36:Math.min(X+36,tx*16+16);
+    ctx.drawImage(ripple,l-X,Y-y,r-l,dh,l-cx,Y-cy,r-l,dh)
+   Y+=dh
+  }
+  ctx.globalAlpha=1
+ };
+ if(m.k==='hall')for(const tx of [2,7,12,17]){
+  const pl=plate(tx);if(pl)reflect('plate'+tx+pl,tx*16+8,33,16,()=>drawPlate(tx,8,0),.24)
+ }
+ if(S.P.power)for(const [x,y] of SCN[m.k]){
+  reflect('lamp',x*16+8,y*16+17,16,()=>{sconce(8,0);R('#ffdb8a',14,7,4,3)},.48)
+ }
+ if(m.k==='lobby'){
+  for(let tx=3;tx<=6;tx++)reflect('counter'+tx,tx*16+8,64,16,()=>obj('counter',8,0,16,16,tx,tx),.42);
+  if(S.P.power)reflect('andon',78,69,10,()=>obj('andon',13,0,6,10,true,1),.29);
+  for(const n of npcs())if(n.id==='kohaku')reflect('kohaku',n.x*16+8,n.y*16+12,23,()=>drawNpc({id:n.id,x:0,y:0},-8,-11),.62,true)
+ }
+ const f=S.moving?S.fr:0;
+ if(!S.hidden)reflect('player'+S.dir+f,S.x,S.y,20,()=>drawPlayer(16,20,S.dir,f),.68,true);
+ const e=S.en;
+ if(e.on&&e.m===S.m&&!e.follow){const bob=Math.round(Math.sin(T*2.5));reflect('guest',e.x,Math.round(e.y+Math.sin(T*2.5)),39,()=>drawEnemy(16,39-bob,false,true),.65,true)}
+};
+const guestShade=(x,y)=>{
+ const cloud=bake('guestShade',88,88,()=>{
+  for(let j=-22;j<22;j++)for(let i=-22;i<22;i++){
+   const d=Math.hypot(i,j)+hs(i,j,18)*5;
+   if(d<22)R(d<13?'#020311cf':d<18?'#03041987':'#05062148',44+i*2,44+j*2,2,2)
+  }
+ });
+ const r=43+Math.round(Math.sin(T*3)*4);
+ ctx.drawImage(cloud,Math.round(x)-r,Math.round(y)-r-12,2*r,2*r)
+};
+
+function eaves(m,cx,cy,day){
+ if(m.red)return;const w=m.w*16+12,y0=-cy,y1=m.h*16-cy;
+ if(!day&&!S.hidden&&!(NARROW&&m.w<=10))garden(cx,y1);else R(day?'#2c353a':'#04050a',0,0,VW,VH);
+ ctx.drawImage(bake('roof'+w,w,14,()=>{for(let r=0;r<3;r++)for(let x=-4;x<w;x+=6){const X=x+(r%2)*3,Y=r*4;R('#1b2230',X,Y,6,4);R('#2b3546',X,Y,5,1);R('#0c1018',X+5,Y,1,4);R('#38455a',X+1,Y,2,1);if(hs(X,r,151)<.3)R('#4b5c75',X+2,Y+1,1,1)}R('#0a0c12',0,12,w,2);R(WD[2],0,12,w,1)}),-6-cx,y0-14);
+ ctx.drawImage(bake('sill'+w,w,6,()=>{R(WD[2],0,0,w,2);R(WD[3],0,0,w,1);R('#10131b',0,2,w,4);for(let x=2;x<w;x+=7)R('#27303f',x,3,3,1)}),-6-cx,y1);
+}
+function rainOut(m,cx,cy,day){
+ if(m.red)return;const l=-6-cx,r=m.w*16+6-cx,t=-14-cy,b=m.h*16+6-cy,c=flash>.3?'rgba(190,210,235,.5)':day?'rgba(176,194,204,.34)':'rgba(96,132,178,.2)';
+ for(let i=0;i<64;i++){const y=((T*(150+hs(i,3)*90)+hs(i,2)*270)%262)-12,x=hs(i,1)*344-10-y*.12;if(x>l-2&&x<r&&y>t-7&&y<b)continue;const X=Math.round(x),Y=Math.round(y);R(c,X,Y,1,4);R(c,X-1,Y+4,1,3)}
+}
+function glow(x,y,r,s){const g=lx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(0,0,0,${s})`);g.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=g;lx.beginPath();lx.arc(x,y,r,0,7);lx.fill()}
+// 화면이 지도의 어디를 비추는지(흔들림 빼고).
+function cam(){const m=MAPS[S.m],mw=m.w*16,mh=m.h*16;return[mw<=VW?(mw-VW)/2:clamp(S.x-VW/2,0,mw-VW),mh<=VH?(mh-VH)/2:clamp(S.y-8-VH/2,0,mh-VH)]}
+// 폰처럼 좁은 무대(가로 480px 밑)에서는 작은 방(가로 160점, 세로 136점 이하: 객실 넷과 화장실)을 정수 2배로 크게 보여 준다.
+// 다 그린 화면에서 방 둘레 160×120 을 잘라 두 배로 다시 찍는다(도트는 그대로 커질 뿐). 세로가 120 보다 큰 방은 주인공을 따라 위아래로 조금 움직인다.
+// 복도와 1층은 지금 크기 그대로(이상 현상과 손님을 한눈에 보게). 데스크톱 무대에서는 쓰지 않는다.
+let NARROW=false;{const st=$('stage'),f=()=>{NARROW=st.clientWidth>0&&st.clientWidth<480;if(mode==='end')fitEnd()};f();if(window.ResizeObserver)new ResizeObserver(f).observe(st);else addEventListener('resize',f)}
+const zc=document.createElement('canvas');zc.width=VW;zc.height=VH;const zx=zc.getContext('2d');
+function zoomWin(){
+ const m=MAPS[S.m],rw=m.w*16,rh=m.h*16;if(!NARROW||rw>160||rh>136)return null;
+ const [cx,cy]=cam(),rx=Math.round(-cx),ry=Math.round(-cy);
+ return [rw<=160?rx+Math.round((rw-160)/2):rx,rh<=120?ry+Math.round((rh-120)/2):Math.round(clamp(S.y-8-cy-60,ry,ry+rh-120))];
+}
+function render(){
+ ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000';ctx.fillRect(0,0,VW,VH);
+ if(!S)return;
+ if(mode==='outro'&&OUT){drawOutro();return}
+ // 장 표시 동안 무대는 검다(밤낮이 바뀔 때는 늘 어두운 채로 들어온다). 그 뒤의 방을 그리지 않으니 손전등 떨림 난수도 쓰지 않는다.
+ if(mode==='chap')return;
+ const m=MAPS[S.m];
+ let [cx,cy]=cam();
+ if(shake>0){cx+=(Math.random()-.5)*4;cy+=(Math.random()-.5)*4}
+ cx=Math.round(cx);cy=Math.round(cy);
+ eaves(m,cx,cy,!!S.day);ctx.drawImage(mapBase(m),-cx,-cy);
+ for(let ty=0;ty<m.h;ty++)for(let tx=0;tx<m.w;tx++){const X=tx*16-cx,Y=ty*16-cy;if(X>-16&&X<VW&&Y>-32&&Y<VH+16)drawTile(m,tx,ty,X,Y,1)}
+ lampFloor(m,cx,cy,!!S.day);
+ if(!S.day&&!m.red){
+  beams(m,cx,cy,!!S.P.power);
+  if(m.k==='hall'||m.k==='lobby')mirrors(m,cx,cy);
+  const g=S.en;
+  if(S.hidden&&S.P.power&&g.on&&g.m===S.m&&!g.follow)for(const [tx,ty] of SCN[m.k]||[]){
+   const hy=S.hidden.y*16-cy+2,w=7,lamp=tx*16+8,dist=Math.abs(g.x-lamp);
+   if(dist>=28||Math.abs(g.y-ty*16-9)>52)continue;
+   const shade=Math.ceil((28-dist)/4);
+   for(let i=-w;i<w;i++){
+    const mid=lamp+Math.round((g.x-lamp)*1.3),r=24+i+(hs(i,shade,93)*4|0);
+    const l=Math.max(16,mid-r),end=Math.min(m.w*16-16,mid+r);
+    if(end-l<11)continue;
+    ctx.globalAlpha=shade*.065;R('#090811',l-cx,hy+i,end-l,1);
+    ctx.globalAlpha=shade*.04;R('#090811',l+5-cx,hy+i,end-l-10,1)
+   }
+   ctx.globalAlpha=1
+  }
+  if(g.on&&g.m===S.m&&!g.follow){
+   ctx.save();ctx.beginPath();ctx.rect(16-cx,(m.k==='bath'?16:32)-cy,(m.w-2)*16,(m.h-3)*16);ctx.clip();
+   guestShade(g.x-cx,g.y-cy);ctx.restore()
+  }
+ }
+ if(S.m==='hall'&&stepsOn(S.an))drawSteps(cx,cy);
+ const sp=[];npcs().forEach(n=>sp.push([n.y*16+12,()=>drawNpc(n,cx,cy)]));
+ if(!S.hidden){if(S.m==='hall'&&S.an&&S.an.t==='shadow')sp.push([S.y-.5,()=>drawShadows(S.x-cx,S.y-cy,S.an)]);sp.push([S.y,()=>drawPlayer(S.x-cx,S.y-cy,S.dir,S.moving?S.fr:0)])}
+ const e=S.en;if(e.on&&e.m===S.m&&!e.follow)sp.push([e.y,()=>drawEnemy(e.x-cx,e.y-cy)]);
+ if(ghostT>0)sp.push([S.y+20,()=>{ctx.globalAlpha=.75;drawEnemy(S.x-cx,S.y+22-cy);ctx.globalAlpha=1}]);
+ sp.sort((a,b)=>a[0]-b[0]).forEach(s=>s[1]());
+ // 문 앞이나 시계 밑에 서면 주인공 머리가 문패와 시계를 가리지 않게 그것만 한 번 더 그린다
+ if(S.m==='hall'&&!S.hidden&&S.y<56){[2,7,12,17].forEach(tx=>{if(Math.abs(S.x-(tx*16+8))<14){const X=tx*16-cx,Y=16-cy,aj=tx===12&&S.an&&S.an.t==='ajar';if(aj)R('#050303',X+4,Y+2,3,7);drawPlate(tx,aj?X+2:X,Y);if(tx===12&&S.an&&S.an.t==='door13')R('#050303',X+4,Y+2,1,7)}});
+  if(Math.abs(S.x-168)<14)drawClock(160-cx,16-cy,runs(S.an))}
+ // 어둠
+ const P=S.P.power,day=!!S.day;let a=day?.06:P?(m.red?.84:.62):.93,ls=0;const night=day||m.red||!P?0:S.night;
+ if(night===3&&S.clock<9)a+=.08;
+ a*=1-flash*.7;
+ lx.globalCompositeOperation='source-over';lx.clearRect(0,0,VW,VH);lx.fillStyle=`rgba(${night===2?"8,14,24":night===1?"14,8,5":"3,3,8"},${a})`;lx.fillRect(0,0,VW,VH);
+ lx.globalCompositeOperation='destination-out';
+ const px=S.x-cx,py=S.y-9-cy;
+ if(!S.hidden){glow(px,py,S.P.light?30:20,1);
+  if(S.P.light&&!day){const ang=[Math.PI/2,Math.PI,0,-Math.PI/2][S.dir],fl=.9+Math.random()*.1,g=lx.createRadialGradient(px,py,4,px,py,118);
+   g.addColorStop(0,`rgba(0,0,0,${fl})`);g.addColorStop(.75,'rgba(0,0,0,.78)');g.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=g;lx.beginPath();lx.moveTo(px,py);lx.arc(px,py,118,ang-.45,ang+.45);lx.closePath();lx.fill()}}
+ if(P&&!day){let s=dip>0?.25:.85;if(powerT>0)s=Math.random()<.5?0:.9;if(night===3&&S.clock<9)s*=.84;ls=s;m.lamps.forEach(([tx,ty])=>glow(tx*16+8-cx,ty*16+8-cy,74,s));(SCN[m.k]||[]).forEach(([tx,ty])=>glow(tx*16+8-cx,ty*16+9-cy,22,s*.8));if(m.k==='lobby')glow(76-cx,42-cy,30,s*.85)}
+ if(m.red)glow(4*16+8-cx,4*16+8-cy,44,.7);
+ // 숨어 있을 때 손님이 옷장 앞 48px 안에 서면 문틈으로 얼굴만 비친다
+ const peek=S.hidden&&e.on&&e.m===S.m&&!e.follow?Math.hypot(e.x-S.x,e.y-S.y):999;
+ if(peek<48)glow(e.x-cx,e.y-23-cy,12,.7);
+ ctx.drawImage(lc,0,0);
+ lights(m,cx,cy,ls,day);rainOut(m,cx,cy,day);
+ if(S.P.light&&!day&&!S.hidden){ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(px,py,0,px,py,60);g.addColorStop(0,'rgba(90,70,20,.18)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH);ctx.globalCompositeOperation='source-over'}
+ if(m.red){ctx.fillStyle='rgba(120,0,0,.16)';ctx.fillRect(0,0,VW,VH)}
+ // 정전 중 젖은 발자국은 어둠 위에 옅게 한 번 더 그려 번들거리게 한다
+ if(S.m==='hall'&&stepsOn(S.an)&&!S.P.power&&!day){ctx.globalAlpha=.32+.08*Math.sin(T*2.4);drawSteps(cx,cy);ctx.globalAlpha=1}
+ // 첫 조작 때 책상 위 손전등과 종이가 어둠 속에서 반짝인다
+ if(S.m==='r12'&&!S.P.light&&!day){const X=16-cx,Y=32-cy;ctx.globalAlpha=.5+.4*Math.abs(Math.sin(T*2.2));R('#e8d070',X+9,Y+4,2,1);R('#ddd6c4',X+13,Y+3,1,1);ctx.globalAlpha=1}
+ // 앞 칸에 조사할 것이 있으면 작은 호박색 표시. 어둠 뒤에 그려서 캄캄해도 보인다. 놀이 화면에서 숨지 않았을 때만.
+ MK=null;if(mode==='play'&&!S.hidden){const t=actTarget();if(t){const x=Math.round(t[0]-cx),y=Math.round(t[1]-cy);ctx.globalAlpha=.6+.4*Math.abs(Math.sin(T*3));R('#f2b233',x-2,y-2,5,1);R('#f2b233',x-1,y-1,3,1);R('#f2b233',x,y,1,1);ctx.globalAlpha=1;MK=[x,y]}}
+ if(S.hidden){const hy=S.hidden.y*16-cy+2,w=peek<24?7:6;
+  const left=16-cx,width=(m.w-2)*16;
+  R('#000',0,0,VW,Math.max(0,hy-w));R('#000',0,hy+w,VW,VH);
+  R('#160f0c',left,hy-w,width,1);R('#160f0c',left,hy+w-1,width,1)
+ }
+ const zw=zoomWin();ZW=zw;
+ if(zw){zx.clearRect(0,0,VW,VH);zx.drawImage(cv,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000';ctx.fillRect(0,0,VW,VH);ctx.drawImage(zc,zw[0],zw[1],VW/2,VH/2,0,0,VW,VH);if(MK)MK=[(MK[0]-zw[0])*2,(MK[1]-zw[1])*2]}
+ // 잡히는 순간. 어둠 위에 손님을 화면 가운데에 정수배로 키워 그린다(처음 0.3초 동안 2배에서 6배로 다가온다).
+ if(mode==='freeze'&&czT>=0){const k=clamp((T-czT)/.3,0,1),z=2+Math.round(k*4),j=shake>0?Math.round(Math.random()*2-1)*z:0;
+  ctx.fillStyle=`rgba(0,0,0,${(.45+k*.4).toFixed(2)})`;ctx.fillRect(0,0,VW,VH);
+  ctx.save();ctx.translate(VW/2+j,VH/2+16);ctx.scale(z,z);drawEnemy(0,16);ctx.restore()}
+ if(flash>0){ctx.fillStyle=`rgba(200,215,235,${flash*.35})`;ctx.fillRect(0,0,VW,VH)}
+ if(fade>0){ctx.fillStyle=`rgba(0,0,0,${fade})`;ctx.fillRect(0,0,VW,VH)}
+}
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;update(dt);render();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+stat('visit');
+window.__13={get S(){return S},set S(v){S=v},get cg(){return{want:cgWant,ready:Object.keys(CGI).filter(n=>CGI[n].ok)}},get mode(){return mode},get deaths(){return DEATHS},get vlog(){return VLOG},get vox(){return VOX},get loaded(){return VOX.filter(n=>SMP['v:'+n]).length},get line(){return{text:full,who,typing,opts:pend?pend.opts:null,sel:cIdx,tsp}},get cp(){return CP},get seen(){return GSEEN},get marker(){return MK},get notes(){return NLOG},get pre(){return PRE},get sil(){return SIL?{paused:SIL.paused,inline:SIL.hasAttribute('playsinline'),loop:SIL.loop}:null},get endt(){return ENDT.length},get endlog(){return ENDLOG},get ch(){return CHK.filter(k=>k in CH)},get rt(){return RT&&(RT==='bad'?'bad':RT.ck||'cp')},get ends(){return [...ENDSEEN]},get stats(){return [...STATS]},get seenN(){return SEEN.size},showEnd:k=>ending(k,true),fitEnd,ending:k=>ending(k),get outro(){return OUT&&{k:OUT.k,t:OUT.t,dur:OUT.dur,beats:OUT.beats.slice()}},get outlog(){return OUTLOG},get chap(){return CHP&&{t:CHP.t,label:$('chapT').textContent}},get chlog(){return CHLOG},chapT:CHAP_T,skipLock:SKIP_LOCK,cam:()=>cam(),get zoom(){return ZW},sfx,save(){setCP()},newDeck,seq:SEQ,goalRoom,npcs,goal,plate,tick(n){for(let i=0;i<n;i++){T+=1/60;update(1/60)}render()}};
+}
+</script>
+</body>
+</html>
